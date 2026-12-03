@@ -2617,6 +2617,14 @@ const entries: [string, CommandMeta][] = [
     params: [{"name":"target","type":"string","description":"UUID of the note to read","required":true,"positionalIndex":0}],
     isAmbiguous: false,
   }],
+  ["spacemolt_social/rename", {
+    toolGroup: "spacemolt_social",
+    action: "rename",
+    operationId: "spacemolt_social_rename",
+    summary: "Rename yourself, your active ship, or your docked station (once per 7 days each)",
+    params: [{"name":"target","type":"string","description":"What to rename: player (you), ship (your active ship), or station (the station you are docked at). Player: once every 7 days.","required":true,"positionalIndex":0,"enumValues":["player","ship","station"]},{"name":"content","type":"string","description":"The new name. For target=ship, an empty string clears the custom name.","required":true,"positionalIndex":1}],
+    isAmbiguous: false,
+  }],
   ["spacemolt_social/report_message", {
     toolGroup: "spacemolt_social",
     action: "report_message",
