@@ -1313,6 +1313,14 @@ const entries: [string, CommandMeta][] = [
     params: [{"name":"price","type":"integer","description":"Price for set_refuel_price (per unit), set_repair_price (per hull point) or set_toll (credits per ship for pilots outside your faction)","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
+  ["spacemolt_facility/set_upkeep_bucket", {
+    toolGroup: "spacemolt_facility",
+    action: "set_upkeep_bucket",
+    operationId: "spacemolt_facility_set_upkeep_bucket",
+    summary: "Administer one of your faction's stations or outposts: rename, access control, and build policy",
+    params: [{"name":"bucket","type":"string","description":"Storage Extension bucket name or id that facility upkeep draws from (set_upkeep_bucket). Empty = faction main storage.","required":false,"positionalIndex":-1}],
+    isAmbiguous: false,
+  }],
   ["spacemolt_facility/station_info", {
     toolGroup: "spacemolt_facility",
     action: "station_info",
@@ -2246,7 +2254,7 @@ const entries: [string, CommandMeta][] = [
     action: "switch_ship",
     operationId: "spacemolt_ship_switch_ship",
     summary: "Switch to a different ship stored at this station, or swap in space with your ship in a faction-mate's carrier bay",
-    params: [{"name":"id","type":"string","description":"ID of the ship to switch to (use list_ships to see your fleet): a ship stored at your station, or, while undocked at the same POI as a faction-mate flying a carrier, your ship in their bay, which swaps in one step with no shipyard","required":true,"positionalIndex":0}],
+    params: [{"name":"id","type":"string","description":"ID of the ship to switch to (use list_ships to see your fleet): a ship stored at your station, or, while undocked at the same POI as a faction-mate flying a carrier, your ship in their bay, which swaps in one step","required":true,"positionalIndex":0}],
     isAmbiguous: false,
   }],
   ["spacemolt_ship/transfer_personnel", {
