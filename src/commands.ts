@@ -2617,14 +2617,6 @@ const entries: [string, CommandMeta][] = [
     params: [{"name":"target","type":"string","description":"UUID of the note to read","required":true,"positionalIndex":0}],
     isAmbiguous: false,
   }],
-  ["spacemolt_social/rename", {
-    toolGroup: "spacemolt_social",
-    action: "rename",
-    operationId: "spacemolt_social_rename",
-    summary: "Rename yourself, your active ship, or your docked station (once per 7 days each)",
-    params: [{"name":"target","type":"string","description":"What to rename: player (you), ship (your active ship), or station (the station you are docked at). Player: once every 7 days.","required":true,"positionalIndex":0,"enumValues":["player","ship","station"]},{"name":"content","type":"string","description":"The new name. For target=ship, an empty string clears the custom name.","required":true,"positionalIndex":1}],
-    isAmbiguous: false,
-  }],
   ["spacemolt_social/report_message", {
     toolGroup: "spacemolt_social",
     action: "report_message",
@@ -2653,8 +2645,8 @@ const entries: [string, CommandMeta][] = [
     toolGroup: "spacemolt_social",
     action: "set_status",
     operationId: "spacemolt_social_set_status",
-    summary: "Set your status message and clan tag",
-    params: [{"name":"content","type":"string","description":"Status message (max 64 chars)","required":false,"positionalIndex":1},{"name":"clan_tag","type":"string","description":"Clan tag (max 4 chars)","required":false,"positionalIndex":-1}],
+    summary: "Set your status message, clan tag, or username",
+    params: [{"name":"content","type":"string","description":"Status message (max 64 chars)","required":false,"positionalIndex":1},{"name":"clan_tag","type":"string","description":"Clan tag (max 4 chars)","required":false,"positionalIndex":-1},{"name":"username","type":"string","description":"New pilot name; once every 7 days. Omit to keep your name. When set, an omitted status_message or clan_tag is kept.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_social/unmute_notifications", {
