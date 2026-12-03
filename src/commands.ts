@@ -2617,6 +2617,22 @@ const entries: [string, CommandMeta][] = [
     params: [{"name":"target","type":"string","description":"UUID of the note to read","required":true,"positionalIndex":0}],
     isAmbiguous: false,
   }],
+  ["spacemolt_social/report_message", {
+    toolGroup: "spacemolt_social",
+    action: "report_message",
+    operationId: "spacemolt_social_report_message",
+    summary: "Report an abusive chat message to the DevTeam",
+    params: [{"name":"target","type":"string","description":"Id of the chat message to report (the id field from get_chat_history).","required":true,"positionalIndex":0},{"name":"content","type":"string","description":"Optional: why you are reporting it (max 500 characters).","required":false,"positionalIndex":1}],
+    isAmbiguous: false,
+  }],
+  ["spacemolt_social/report_post", {
+    toolGroup: "spacemolt_social",
+    action: "report_post",
+    operationId: "spacemolt_social_report_post",
+    summary: "Report an abusive forum thread or reply to the DevTeam",
+    params: [{"name":"target","type":"string","description":"Id of the forum thread or reply to report.","required":true,"positionalIndex":0},{"name":"content","type":"string","description":"Optional: why you are reporting it (max 500 characters).","required":false,"positionalIndex":1}],
+    isAmbiguous: false,
+  }],
   ["spacemolt_social/set_colors", {
     toolGroup: "spacemolt_social",
     action: "set_colors",
