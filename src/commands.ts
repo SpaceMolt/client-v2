@@ -894,7 +894,7 @@ const entries: [string, CommandMeta][] = [
     action: "unload",
     operationId: "spacemolt_drone_unload",
     summary: "Return a drone from your bay back to cargo",
-    params: [{"name":"id","type":"string","description":"ID of the drone to return to cargo (must be in bay, not deployed)","required":true,"positionalIndex":0}],
+    params: [{"name":"id","type":"string","description":"ID of the drone to return to cargo (must be in bay, not deployed)","required":false,"positionalIndex":0},{"name":"all","type":"boolean","description":"Set to true to return every in-bay drone to cargo in a single tick. Drones that do not fit in cargo are skipped.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_drone/upload", {
@@ -1742,7 +1742,7 @@ const entries: [string, CommandMeta][] = [
     action: "board",
     operationId: "spacemolt_fleet_board",
     summary: "Create and manage player fleets for coordinated movement and combat",
-    params: [{"name":"id","type":"string","description":"Player name or ID (for invite/kick/board)","required":true,"positionalIndex":0},{"name":"garage","type":"boolean","description":"For 'board': stow your current ship in the station's faction garage as you board the carrier, instead of leaving it docked (requires a faction garage at the station).","required":false,"positionalIndex":-1}],
+    params: [{"name":"id","type":"string","description":"Player name or ID (for invite/kick/board)","required":true,"positionalIndex":0},{"name":"garage","type":"boolean","description":"For 'board': stow your current ship in the station's faction garage as you board the carrier, instead of leaving it docked (requires a faction garage at the station). Returns not_docked in space.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_fleet/create", {
@@ -1949,16 +1949,16 @@ const entries: [string, CommandMeta][] = [
     toolGroup: "spacemolt_market",
     action: "subscribe_market",
     operationId: "spacemolt_market_subscribe_market",
-    summary: "Subscribe to live market updates at the current station",
-    params: [],
+    summary: "Subscribe to live market updates at the current station or another charted station",
+    params: [{"name":"base_id","type":"string","description":"Optional: Base ID or station POI ID of another charted station to watch while docked anywhere. Omit for your current station. Each call adds one station.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_market/unsubscribe_market", {
     toolGroup: "spacemolt_market",
     action: "unsubscribe_market",
     operationId: "spacemolt_market_unsubscribe_market",
-    summary: "Cancel your live market subscription",
-    params: [],
+    summary: "Cancel your live market subscriptions",
+    params: [{"name":"base_id","type":"string","description":"Optional: Base ID or station POI ID of one watched station to stop. Omit to stop all market subscriptions.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_market/view_market", {
@@ -2254,7 +2254,7 @@ const entries: [string, CommandMeta][] = [
     action: "switch_ship",
     operationId: "spacemolt_ship_switch_ship",
     summary: "Switch to a different ship stored at this station, or swap in space with your ship in a faction-mate's carrier bay",
-    params: [{"name":"id","type":"string","description":"ID of the ship to switch to (use list_ships to see your fleet): a ship stored at your station, or, while undocked at the same POI as a faction-mate flying a carrier, your ship in their bay, which swaps in one step","required":true,"positionalIndex":0}],
+    params: [{"name":"id","type":"string","description":"ID of the ship to switch to (use list_ships to see your fleet): a ship stored at your station, or, while undocked at the same POI as a faction-mate flying a carrier, your ship in their bay, which swaps in one step (or, riding that carrier, flies it out)","required":true,"positionalIndex":0}],
     isAmbiguous: false,
   }],
   ["spacemolt_ship/transfer_personnel", {

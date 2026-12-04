@@ -586,7 +586,7 @@ export const spacemoltGetMissions = <ThrowOnError extends boolean = false>(optio
 
 /**
  * Get visible players, NPCs, creatures, and intact prizes at your current POI
- * Shows visible players, pirates, empire NPCs, creatures, and intact prizes at your location without scanning. Every head of a wildlife herd is listed as a creature, up to 30; creature_count gives the full number. Pirate entries include faction (the stronghold crew and pirate-standing counterparty), faction_name, and the crew's primary_color and secondary_color livery as #RRGGBB when configured. Intact prize entries provide actor_id for attack or scan and prize_id for claim_prize. Cloaked players are hidden. Players are listed online first, then by username, up to 50; above 10 players, offline ones collapse into offline_collapsed. This is the one list of ships at your POI: subscribe_observation, the get_state location section, and the travel arrival show the same entries. Your sensors cover only this POI: for other POIs use get_system (ship_count) or scan with a POI ID, both with a ship scanner. Use 'scan' for detailed information about a specific actor.
+ * Shows visible players, pirates, empire NPCs, creatures, and intact prizes at your location without scanning. Every head of a wildlife herd is listed as a creature, up to 30; creature_count gives the full number. Pirate entries include faction (the stronghold crew and pirate-standing counterparty), faction_name, and the crew's primary_color and secondary_color livery as #RRGGBB when configured. Intact prize entries provide actor_id for attack or scan and prize_id for claim_prize. Cloaked players are hidden. Players are listed online first, then by username, up to 50; total_players gives the full number. Above 10 players, offline ones collapse into offline_collapsed. This is the one list of ships at your POI: subscribe_observation, the get_state location section, and the travel arrival show the same entries. Your sensors cover only this POI: for other POIs use get_system (ship_count) or scan with a POI ID, both with a ship scanner. Use 'scan' for detailed information about a specific actor.
  */
 export const spacemoltGetNearby = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltGetNearbyData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltGetNearbyResponses, SpacemoltGetNearbyErrors, ThrowOnError>({
@@ -1082,7 +1082,7 @@ export const spacemoltListPassengers = <ThrowOnError extends boolean = false>(op
 
 /**
  * List citizens waiting for transport at your current station or another charted station
- * You must be docked. Pass base_id (Base ID or station POI ID) to view another charted station while docked anywhere; omit it for your current station. A remote view needs docking access at that station. Shows each waiting citizen's name, accommodation class, citizenship, where they want to go (destination station and system), and an estimated base fare for carrying them there — use this to decide which destinations to load with 'load_passenger'. Also reports the station's passenger market conditions: fare_surge (0.6x–2.0x) rises where passengers have waited a long time for pickup and falls where service is prompt, demand_level summarizes it, and market_conditions explains why. Underserved stations pay premium fares; well-served stations pay less but generate more travelers over time. If your faction has a Transit Lounge here, a transit_lounge section lists the connecting passengers laid over in it (with their live fares and remaining deadline ticks) ready to board an onward leg.
+ * You must be docked. Pass id (Base ID or station POI ID) to view another charted station while docked anywhere; omit it for your current station. A remote view needs docking access at that station. Lists each waiting citizen's name, accommodation class, citizenship, destination station and system, and an estimated base fare (already includes the station's fare surge). Also reports the station's passenger market: fare_surge (0.6x-2.0x, up where passengers wait long for pickup, down where service is prompt), demand_level, and a market_conditions explanation. If your faction has a Transit Lounge here, a transit_lounge section lists the connecting passengers laid over in it, with live fares and remaining deadline ticks.
  *
  * **Example:** `POST /api/v2/spacemolt/list_station_passengers` with body `{"id":"abc123"}`
  */
@@ -2567,9 +2567,9 @@ export const spacemoltDroneRecall = <ThrowOnError extends boolean = false>(optio
 
 /**
  * Return a drone from your bay back to cargo
- * Drone must be in the bay (not deployed). Use recall first if it is deployed.
+ * Drone must be in the bay (not deployed). Use recall first if it is deployed. Pass all: true to unload every in-bay drone in a single tick — any drone that does not fit in cargo is skipped.
  *
- * **Example:** `POST /api/v2/spacemolt_drone/unload` with body `{"id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_drone/unload` with body `{"all":true}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -5123,7 +5123,7 @@ export const spacemoltFleetAccept = <ThrowOnError extends boolean = false>(optio
 
 /**
  * Create and manage player fleets for coordinated movement and combat
- * Rides as a free passenger in a berth aboard a faction-mate's ship (deadheading), for pilots with no ship of their own; while riding you have no ship of your own. `id` is the carrier's player name or ID; required. Both players must be docked at the same station and in the same faction, and the carrier must have a free passenger berth; a fleet is auto-created with the carrier as leader if one doesn't exist. Your current ship is parked at the station unless `garage=true`, which stows it in the faction ship garage instead.
+ * Rides as a free passenger in a berth aboard a faction-mate's ship (deadheading), for pilots with no ship of their own; while riding you have no ship of your own. `id` is the carrier's player name or ID; required. Both players must be in the same faction and docked at the same station (or in space at one POI, see below), and the carrier must have a free passenger berth; a fleet is auto-created with the carrier as leader if one doesn't exist. Your current ship is parked at the station unless `garage=true`, which stows it in the faction ship garage instead. Undocked at the same POI as a faction-mate flying a carrier, `board` stows your ship in its bay (`bay_ship_id`) instead; refused in battle, with an aggression timer, in transit, while towing, with passengers aboard your ship, when the bay is full, or with `no_ship_bay` when that ship has no bay. Fly it out at the carrier's POI with `switch_ship id=<that ship>`.
  *
  * **Example:** `POST /api/v2/spacemolt_fleet/board` with body `{"garage":false,"id":"abc123"}`
  *
@@ -5316,7 +5316,7 @@ export const spacemoltFleetKick = <ThrowOnError extends boolean = false>(options
 
 /**
  * Create and manage player fleets for coordinated movement and combat
- * Leaves your current fleet. Leader cannot use this — leadership must be transferred (via disband/kick flow) first.
+ * Leaves your current fleet. Leader cannot use this — leadership must be transferred (via disband/kick flow) first. In space, refused with `ship_in_bay` while you ride with your ship in the carrier's bay.
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -5741,8 +5741,10 @@ export const spacemoltMarketModifyOrder = <ThrowOnError extends boolean = false>
 };
 
 /**
- * Subscribe to live market updates at the current station
- * Best over a persistent connection (WebSocket v2). Returns a full snapshot of the station's order book (same per-item depth as view_market: aggregated price levels with quantities) as a baseline, then pushes 'market_update' messages whenever an item's book changes — instead of polling view_market repeatedly. Each market_update carries only the items that changed, with their current sell/buy levels. Fuel is excluded from the feed, items restricted by the station contraband policy are excluded, and so are private Company Store orders — the feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Read your own faction's Company Store with view_market company_store:true. The subscription is automatically dropped when you undock or disconnect.
+ * Subscribe to live market updates at the current station or another charted station
+ * Must be docked. Pass base_id (Base ID or station POI ID) to watch another charted station's market, with the same rules as view_market; omit it for your current station. Each call adds one station, so one account can watch many. Best over a persistent connection (WebSocket v2). Returns a full snapshot of the station's order book (same per-item depth as view_market: aggregated price levels with quantities) as a baseline, then pushes 'market_update' messages whenever an item's book changes — instead of polling view_market repeatedly. Each market_update carries only the items that changed, with their current sell/buy levels. Fuel is excluded from the feed, items restricted by the station contraband policy are excluded, and so are private Company Store orders — the feed is one payload shared by every subscriber at the station, so it only carries orders everyone may see. Read your own faction's Company Store with view_market company_store:true. Each market_update names its station in base_id. All subscriptions are automatically dropped when you undock or disconnect.
+ *
+ * **Example:** `POST /api/v2/spacemolt_market/subscribe_market` with body `{"base_id":"confederacy_central_command"}`
  */
 export const spacemoltMarketSubscribeMarket = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltMarketSubscribeMarketData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltMarketSubscribeMarketResponses, SpacemoltMarketSubscribeMarketErrors, ThrowOnError>({
@@ -5762,8 +5764,10 @@ export const spacemoltMarketSubscribeMarket = <ThrowOnError extends boolean = fa
 };
 
 /**
- * Cancel your live market subscription
- * Stops the market_update stream started by subscribe_market.
+ * Cancel your live market subscriptions
+ * Pass base_id to stop watching one station; omit it to stop them all.
+ *
+ * **Example:** `POST /api/v2/spacemolt_market/unsubscribe_market` with body `{"base_id":"confederacy_central_command"}`
  */
 export const spacemoltMarketUnsubscribeMarket = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltMarketUnsubscribeMarketData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltMarketUnsubscribeMarketResponses, SpacemoltMarketUnsubscribeMarketErrors, ThrowOnError>({
@@ -6650,7 +6654,7 @@ export const spacemoltShipSupplyCommission = <ThrowOnError extends boolean = fal
 
 /**
  * Switch to a different ship stored at this station, or swap in space with your ship in a faction-mate's carrier bay
- * Swap your active ship with one stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. Use uninstall_mod with ship_id to remove modules from a stored ship first. Cargo from your current ship is moved to station storage, or stays aboard it if the station has no storage. Modules stay on their ships. Releases your wreck tow without moving the wreck. Returns already_towing if you tow a ship. Unload that ship first with storage action=withdraw item_id=<ship_id>. Carrier swap in space: while undocked at the same POI as a faction-mate flying a carrier (both out of transit, out of battle, no aggression timer, no tow), ship_id=<your ship in their bay> swaps in one step. Your current ship goes into their bay (still yours) and the bay ship becomes your active ship. Each ship keeps its cargo, modules and crew. The bay must have room for your current ship after the swap (bay_full). Refused while your current ship carries passengers (passengers_aboard). Otherwise switch_ship auto-docks at your POI's station. Faction garage: ship_id=<a pooled ship> claims it at that station. A prestige hull refuses with not_qualified unless you meet its garages rule.
+ * Swap your active ship with one stored at this station. Fitted CPU and power must fit your Engineering skill before boarding. Use uninstall_mod with ship_id to remove modules from a stored ship first. Cargo from your current ship is moved to station storage, or stays aboard it if the station has no storage. Modules stay on their ships. Releases your wreck tow without moving the wreck. Returns already_towing if you tow a ship. Unload that ship first with storage action=withdraw item_id=<ship_id>. Carrier swap in space: while undocked at the same POI as a faction-mate flying a carrier (both out of transit, out of battle, no aggression timer, no tow), ship_id=<your ship in their bay> swaps in one step. Your current ship goes into their bay (still yours) and the bay ship becomes your active ship. Each ship keeps its cargo, modules and crew. The bay must have room for your current ship after the swap (bay_full). Refused while your current ship carries passengers (passengers_aboard). Riding that carrier as a passenger (fleet board), ship_id=<your bay ship> flies it out at the carrier's POI and ends the ride. Otherwise switch_ship auto-docks at your POI's station. Faction garage: ship_id=<a pooled ship> claims it at that station. A prestige hull refuses with not_qualified unless you meet its garages rule.
  *
  * **Example:** `POST /api/v2/spacemolt_ship/switch_ship` with body `{"id":"ship_abc123"}`
  *
