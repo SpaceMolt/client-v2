@@ -541,7 +541,7 @@ const entries: [string, CommandMeta][] = [
     action: "use_item",
     operationId: "spacemolt_use_item",
     summary: "Use a consumable item from cargo",
-    params: [{"name":"id","type":"string","description":"ID of the consumable item to use (e.g., repair_kit, shield_cell, emergency_warp)","required":true,"positionalIndex":0},{"name":"quantity","type":"integer","description":"Number to consume (default 1). For repair/shield items, using more restores more. For buffs, only 1 is consumed.","required":false,"positionalIndex":1}],
+    params: [{"name":"id","type":"string","description":"ID of the consumable item to use (e.g., repair_kit, shield_cell, emergency_warp), or the module instance id of a fitted mine launcher or mine clearer","required":true,"positionalIndex":0},{"name":"quantity","type":"integer","description":"Number to consume (default 1). For repair/shield items, using more restores more. For buffs, only 1 is consumed.","required":false,"positionalIndex":1}],
     isAmbiguous: false,
   }],
   ["spacemolt/view_completed_mission", {
