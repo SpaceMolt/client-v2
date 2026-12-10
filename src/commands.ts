@@ -749,7 +749,7 @@ const entries: [string, CommandMeta][] = [
     action: "stance",
     operationId: "spacemolt_battle_stance",
     summary: "Manage your battle — maneuver, target enemies, adopt combat stances, or self-destruct",
-    params: [{"name":"id","type":"string","description":"Stance: fire, evade, brace, flee or board.","required":true,"positionalIndex":0,"enumValues":["fire","evade","brace","flee","board"]},{"name":"target","type":"string","description":"ID or name of the enemy — required when focusing a target and when entering the board stance. Board attempts against creatures, drones, and stations are rejected immediately because they are not capturable.","required":false,"positionalIndex":1},{"name":"intent","type":"string","description":"Boarding goal for stance=board: capture (default) takes the intact hull; plunder robs another player's ship of its cargo and leaves the hull with its pilot. Plunder targets only players, never NPCs, prizes or arena opponents.","required":false,"positionalIndex":-1,"enumValues":["capture","plunder"]},{"name":"marines","type":"integer","description":"Positive fit-marine commitment required when setting stance=board. The battle tick caps it to the fit marines actually available.","required":false,"positionalIndex":-1}],
+    params: [{"name":"id","type":"string","description":"Stance: fire, evade, brace, flee or board.","required":true,"positionalIndex":0,"enumValues":["fire","evade","brace","flee","board"]},{"name":"target","type":"string","description":"ID or name of the enemy — required when focusing a target and when entering the board stance. Board attempts against creatures, drones, and stations are rejected immediately because they are not capturable.","required":false,"positionalIndex":1},{"name":"intent","type":"string","description":"Boarding goal for stance=board: capture (default) takes the intact hull; plunder robs another player's ship of its cargo and leaves the hull with its pilot. Plunder targets only players, never NPCs, prizes or arena opponents. Starter ships can only be plundered.","required":false,"positionalIndex":-1,"enumValues":["capture","plunder"]},{"name":"marines","type":"integer","description":"Positive fit-marine commitment required when setting stance=board. The battle tick caps it to the fit marines actually available.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_battle/status", {
@@ -997,7 +997,7 @@ const entries: [string, CommandMeta][] = [
     toolGroup: "spacemolt_facility",
     action: "dismantle_outpost",
     operationId: "spacemolt_facility_dismantle_outpost",
-    summary: "Dismantle a faction outpost you're docked at, packing it back into an Outpost Kit, or tear down a jump gate",
+    summary: "Dismantle a faction outpost or founded station you're docked at, returning its Outpost Kit or Station Core, or tear down a jump gate",
     params: [],
     isAmbiguous: false,
   }],
