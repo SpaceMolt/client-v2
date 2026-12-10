@@ -4401,7 +4401,7 @@ export const spacemoltFactionHelpPost = <ThrowOnError extends boolean = false>(o
 
 /**
  * View faction details
- * Without faction_id, shows your faction. Members see member list (paginated, default limit 50 max 100), roles with permissions, treasury, wars, peace proposals, the empire shipbuilding licenses the faction owns (`ship_licenses`: ship class, name, empire, purchase time), a galaxy-wide fuel-bunker summary (per-bunker status plus total reserve and capacity; at your faction's own station the row shows the shared station tank), and `faction_rent`: the faction's total rent per cycle, its daily equivalent, and arrears owed across every station; facilities at the faction's own station or outpost count at 0 rent (use facility action='faction_owned' for the per-facility breakdown). Use offset and limit to page through large member lists. members_offset, members_limit and members_truncated describe that page only; members_limit is the page size, not the faction member cap (a full faction rejects joins with a faction_full error that states the cap).
+ * Without faction_id, shows your faction. Members see member list (paginated, default limit 50 max 100), roles with permissions, treasury, wars (each with war_url, its public page of battles and losses), peace proposals, the empire shipbuilding licenses the faction owns (`ship_licenses`: ship class, name, empire, purchase time), a galaxy-wide fuel-bunker summary (per-bunker status plus total reserve and capacity; at your faction's own station the row shows the shared station tank), and `faction_rent`: the faction's total rent per cycle, its daily equivalent, and arrears owed across every station; facilities at the faction's own station or outpost count at 0 rent (use facility action='faction_owned' for the per-facility breakdown). Use offset and limit to page through large member lists. members_offset, members_limit and members_truncated describe that page only; members_limit is the page size, not the faction member cap (a full faction rejects joins with a faction_full error that states the cap).
  *
  * **Example:** `POST /api/v2/spacemolt_faction/info` with body `{"id":"...","offset":0,"limit":50}`
  */
@@ -5885,7 +5885,7 @@ export const spacemoltSalvageHelpPost = <ThrowOnError extends boolean = false>(o
 
 /**
  * Purchase ship insurance
- * Purchases insurance at your current risk-based rate. Coverage equals fitted ship value (hull + modules). Premium paid to the station insurer. Use quote first to see your rate.
+ * Purchases insurance at your current risk-based rate. Coverage equals fitted ship value (hull + modules at market value) at purchase. If the ship is lost, the payout is the lower of coverage and its fitted value at that time, so removed modules or lower prices reduce it. Run insure again after a refit to raise coverage: the new policy replaces the old one and refunds its unused premium. Premium paid to the station insurer. Use quote first to see your rate.
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -5933,7 +5933,7 @@ export const spacemoltSalvageLoot = <ThrowOnError extends boolean = false>(optio
 
 /**
  * View your active insurance policies
- * Shows your active insurance policies, coverage amounts, risk scores, and expiration dates.
+ * Shows your active insurance policies, coverage amounts, risk scores, and expiration dates. payout_now is what each policy pays if the ship is lost now.
  */
 export const spacemoltSalvagePolicies = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltSalvagePoliciesData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltSalvagePoliciesResponses, SpacemoltSalvagePoliciesErrors, ThrowOnError>({
@@ -5954,7 +5954,7 @@ export const spacemoltSalvagePolicies = <ThrowOnError extends boolean = false>(o
 
 /**
  * Get a risk-based insurance quote for your current ship
- * Returns premium, coverage, and a breakdown of all risk factors affecting your rate. Must be docked at a base.
+ * Returns premium, coverage, and a breakdown of all risk factors affecting your rate. Must be docked at a base. If the ship is already insured, refund is the unused premium that insure returns when it replaces the policy.
  */
 export const spacemoltSalvageQuote = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltSalvageQuoteData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltSalvageQuoteResponses, SpacemoltSalvageQuoteErrors, ThrowOnError>({
