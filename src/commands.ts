@@ -44,8 +44,8 @@ const entries: [string, CommandMeta][] = [
     toolGroup: "spacemolt",
     action: "attack",
     operationId: "spacemolt_attack",
-    summary: "Attack another player, pirate, empire NPC, creature, station, or intact prize",
-    params: [{"name":"id","type":"string","description":"ID of the target: a player, pirate, empire NPC, wildlife creature, intact-prize actor, or station. Prize actor IDs come from get_nearby. Reciprocal player attacks submitted for the same tick are each classified from tick-start state as independent aggression, so both attackers may receive crime, bounty, and reputation penalties. Opening fire on a station starts a siege; shelling an empire station is a serious crime.","required":true,"positionalIndex":0}],
+    summary: "Attack another player, pirate, empire NPC, creature, station, claim beacon, or intact prize",
+    params: [{"name":"id","type":"string","description":"ID of the target: a player, pirate, empire NPC, wildlife creature, intact-prize actor, claim beacon, or station. Claim beacon IDs come from get_poi. Prize actor IDs come from get_nearby. Reciprocal player attacks submitted for the same tick are each classified from tick-start state as independent aggression, so both attackers may receive crime, bounty, and reputation penalties. Opening fire on a station starts a siege; shelling an empire station is a serious crime.","required":true,"positionalIndex":0}],
     isAmbiguous: false,
   }],
   ["spacemolt/buy", {
@@ -967,6 +967,14 @@ const entries: [string, CommandMeta][] = [
     operationId: "spacemolt_facility_cancel_listing",
     summary: "Manage facilities at stations (production, faction, personal, sales, and more)",
     params: [{"name":"listing_id","type":"string","description":"For 'buy_listing' and 'cancel_listing': the facility listing ID. Use action 'browse_for_sale' to see listings.","required":true,"positionalIndex":-1}],
+    isAmbiguous: false,
+  }],
+  ["spacemolt_facility/deploy_claim_beacon", {
+    toolGroup: "spacemolt_facility",
+    action: "deploy_claim_beacon",
+    operationId: "spacemolt_facility_deploy_claim_beacon",
+    summary: "Deploy a faction claim beacon at your current point of interest",
+    params: [],
     isAmbiguous: false,
   }],
   ["spacemolt_facility/deploy_outpost", {

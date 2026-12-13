@@ -92,7 +92,7 @@ export type ActiveBattleParticipantInfo = {
      */
     is_npc?: boolean;
     /**
-     * Combatant type: player/pirate/police/drone/creature/station/prize
+     * Combatant type: player/pirate/police/drone/creature/station/prize. The station kind includes claim beacons. Match player_id to claim_beacons[].id from get_poi.
      */
     kind?: string;
     player_id: string;
@@ -949,7 +949,7 @@ export type AttackNpcResponse = {
      */
     target_name: string;
     /**
-     * Target combatant type: pirate/empire_npc/creature/station/prize/repeater
+     * Target combatant type: pirate/empire_npc/creature/station/claim_beacon/prize/repeater. For claim_beacon the battle participant has kind=station and player_id equal to target.
      */
     target_type: string;
     /**
@@ -1340,7 +1340,7 @@ export type BattleParticipant = {
      */
     kill_count?: number;
     /**
-     * Combatant type: player/pirate/police/drone/creature/station/prize
+     * Combatant type: player/pirate/police/drone/creature/station/prize. The station kind includes claim beacons. Match player_id to claim_beacons[].id from get_poi.
      */
     kind?: string;
     player_id: string;
@@ -1380,7 +1380,7 @@ export type BattleParticipantInfo = {
      */
     is_npc?: boolean;
     /**
-     * Combatant kind: player, pirate, police, drone, creature, station, prize, or npc. Prize identifies an autonomously controlled intact captured ship.
+     * Combatant kind: player, pirate, police, drone, creature, station, prize, or npc. Prize identifies an autonomously controlled intact captured ship. The station kind includes claim beacons. Match player_id to claim_beacons[].id from get_poi.
      */
     kind?: string;
     player_id: string;
@@ -2610,6 +2610,25 @@ export type CitizenshipResponse = {
     status?: string;
 };
 
+export type ClaimBeaconInfo = {
+    /**
+     * ID of the faction that owns this beacon.
+     */
+    faction_id: string;
+    /**
+     * Remaining hull points. Destruction removes the beacon and leaves a wreck.
+     */
+    hull: number;
+    /**
+     * Target ID for attack at this POI. A replacement beacon gets a new ID.
+     */
+    id: string;
+    /**
+     * Hull points of an undamaged beacon.
+     */
+    max_hull: number;
+};
+
 export type ClaimInsuranceResponse = {
     message: string;
     policies: Array<InsurancePolicy>;
@@ -3387,6 +3406,25 @@ export type DeployAllDronesResponse = {
     deployed: number;
     message: string;
     skipped: number;
+};
+
+export type DeployClaimBeaconResponse = {
+    /**
+     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     */
+    auto_docked?: boolean;
+    /**
+     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     */
+    auto_undocked?: boolean;
+    /**
+     * New faction beacon at your current POI after consuming one claim_beacon from cargo.
+     */
+    beacon: ClaimBeaconInfo;
+    /**
+     * ID of the point of interest where you deployed the beacon.
+     */
+    poi_id: string;
 };
 
 export type DeployDroneCommandResponse = ({
@@ -6870,6 +6908,10 @@ export type GetPoiResponse = {
      */
     active_battle?: ActiveBattleInfo;
     base?: TrimmedBase;
+    /**
+     * Attackable faction beacons at your current POI. Omitted when none are present. A beacon alone does not establish a claim.
+     */
+    claim_beacons?: Array<ClaimBeaconInfo>;
     faction_fuel_capacity?: number;
     faction_fuel_reserve?: number;
     fuel_price?: number;
@@ -13689,7 +13731,7 @@ export type ShippingListing = {
      */
     eligible: boolean;
     /**
-     * Why eligible is false: unpaid freight debt, carrier tier below the risk band, a liability limit, or no faction Market Runner at the origin. Absent when eligible is true.
+     * Why eligible is false. Examples include unpaid freight debt, carrier tier below the risk band, or a liability limit. Absent when eligible is true.
      */
     ineligible_reason?: string;
     /**
@@ -14730,6 +14772,10 @@ export type SwitchShipResponse = {
 };
 
 export type SystemClaim = {
+    /**
+     * Claim strength from 0 (weakest) to 100 (strongest). Controls map color intensity only. Always present for active claims.
+     */
+    control: number;
     /**
      * Primary color of the claiming faction.
      */
@@ -16908,6 +16954,10 @@ export type WaitingPassengerView = {
     citizenship: string;
     class: string;
     destination: string;
+    /**
+     * True when station access rules currently deny you docking. Omitted otherwise. Reputation and temporary closures are separate.
+     */
+    destination_access_denied?: boolean;
     destination_name: string;
     destination_system?: string;
     estimated_fare?: number;
@@ -17172,7 +17222,7 @@ export type SpacemoltAcceptMissionResponse = SpacemoltAcceptMissionResponses[key
 export type SpacemoltAttackData = {
     body?: {
         /**
-         * ID of the target: a player, pirate, empire NPC, wildlife creature, intact-prize actor, or station. Prize actor IDs come from get_nearby. Reciprocal player attacks submitted for the same tick are each classified from tick-start state as independent aggression, so both attackers may receive crime, bounty, and reputation penalties. Opening fire on a station starts a siege; shelling an empire station is a serious crime.
+         * ID of the target: a player, pirate, empire NPC, wildlife creature, intact-prize actor, claim beacon, or station. Claim beacon IDs come from get_poi. Prize actor IDs come from get_nearby. Reciprocal player attacks submitted for the same tick are each classified from tick-start state as independent aggression, so both attackers may receive crime, bounty, and reputation penalties. Opening fire on a station starts a siege; shelling an empire station is a serious crime.
          */
         id: string;
     };
@@ -21928,6 +21978,43 @@ export type SpacemoltFacilityCancelListingResponses = {
 };
 
 export type SpacemoltFacilityCancelListingResponse = SpacemoltFacilityCancelListingResponses[keyof SpacemoltFacilityCancelListingResponses];
+
+export type SpacemoltFacilityDeployClaimBeaconData = {
+    body?: {
+        [key: string]: unknown;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v2/spacemolt_facility/deploy_claim_beacon';
+};
+
+export type SpacemoltFacilityDeployClaimBeaconErrors = {
+    /**
+     * Bad request — invalid params, unknown command, or game error
+     */
+    400: unknown;
+    /**
+     * Not authenticated — missing or invalid session
+     */
+    401: unknown;
+    /**
+     * Rate limited — mutations allow 1 per tick (10 seconds)
+     */
+    429: unknown;
+};
+
+export type SpacemoltFacilityDeployClaimBeaconResponses = {
+    /**
+     * Result. structuredContent: V2GameState post-mutation delta (changed ship/cargo/location/missions sections); the command result is under `details` (DeployClaimBeaconResponse)
+     */
+    200: V2Response & {
+        structuredContent?: V2GameState & {
+            details?: DeployClaimBeaconResponse;
+        };
+    };
+};
+
+export type SpacemoltFacilityDeployClaimBeaconResponse = SpacemoltFacilityDeployClaimBeaconResponses[keyof SpacemoltFacilityDeployClaimBeaconResponses];
 
 export type SpacemoltFacilityDeployOutpostData = {
     body?: {
