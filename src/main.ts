@@ -327,6 +327,7 @@ function printHelp(): void {
   console.log(`  spacemolt market/view_market item_id=ore_iron`);
   console.log(`  spacemolt catalog type=ships`);
   console.log(`  spacemolt catalog type=items category=ore`);
+  console.log(`  spacemolt treaty_declare declaration_type=proclamation 'clauses=[{"type":"free_text","text":"Hello"}]'`);
   console.log();
 
   // Group commands by tool group

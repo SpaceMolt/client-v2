@@ -154,3 +154,44 @@ describe('parseArgs required param validation', () => {
     expect(result.payload).toEqual({ id: 'ore_iron', quantity: 10 });
   });
 });
+
+describe('array and object params', () => {
+  const declareMeta: CommandMeta = {
+    toolGroup: 'spacemolt_faction',
+    action: 'declare',
+    operationId: 'spacemolt_faction_declare',
+    summary: 'declare',
+    params: [
+      { name: 'clauses', type: 'array', description: '', required: false, positionalIndex: -1 },
+      { name: 'co_signer_ids', type: 'array', description: '', required: false, positionalIndex: -1 },
+      { name: 'settings', type: 'object', description: '', required: false, positionalIndex: -1 },
+    ],
+    isAmbiguous: false,
+  };
+
+  test('parses a JSON array of objects', () => {
+    const result = parseArgs(
+      ['declare', 'clauses=[{"type":"claim","systems":["arneb"]},{"type":"free_text","text":"Hi, all."}]'],
+      declareMeta,
+    );
+    expect(result.payload.clauses).toEqual([
+      { type: 'claim', systems: ['arneb'] },
+      { type: 'free_text', text: 'Hi, all.' },
+    ]);
+  });
+
+  test('splits a comma list into a string array', () => {
+    const result = parseArgs(['declare', 'co_signer_ids=BUSY,ABC'], declareMeta);
+    expect(result.payload.co_signer_ids).toEqual(['BUSY', 'ABC']);
+  });
+
+  test('parses a JSON object', () => {
+    const result = parseArgs(['declare', 'settings={"a":1}'], declareMeta);
+    expect(result.payload.settings).toEqual({ a: 1 });
+  });
+
+  test('throws on invalid JSON', () => {
+    expect(() => coerceValue('[{"type":', 'array')).toThrow('Invalid JSON');
+    expect(() => coerceValue('nope', 'object')).toThrow('Invalid JSON');
+  });
+});
