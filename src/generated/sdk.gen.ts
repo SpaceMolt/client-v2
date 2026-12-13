@@ -4560,7 +4560,7 @@ export const spacemoltFactionTaxEstimate = <ThrowOnError extends boolean = false
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
  * Signs the terms waiting for your faction: a proposal, an amendment, an accession your faction is invited to, or a proclamation to co-sign. The last signature needed puts them in force: signing payments move then, and signing fails if a treasury cannot pay; end_war terms end the war. If a war pact joins your faction to wars, the first accept lists them and you accept again with `confirm_wars=true`. Requires manage_diplomacy.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_accept` with body `{"confirm_wars":false,"treaty_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_accept` with body `{"treaty_id":"15cbaa958009401fab1fc347aa3c7516"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -4583,9 +4583,9 @@ export const spacemoltFactionTreatyAccept = <ThrowOnError extends boolean = fals
 
 /**
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
- * Changes the terms of an active treaty or of your faction's own declaration. `treaty_id` is required; omit `clauses` to keep the current ones, or give the full new list. On a treaty it opens an amendment that every party must sign: each may accept, decline or counter, you may withdraw it, and the terms in force stay until the last signature; one at a time. `add_faction_ids` invites new parties (an accession), who sign it too; it can add a signing payment only from an invited faction, its price of entry, and cannot change an existing party's. On your own grant or embargo (`preamble` is its reason), or a proclamation your faction alone makes, the change takes effect at once; a proclamation with several authors, or one that invites co-signers, opens an amendment (inviting without changing the words needs only the invitees). Blank `name`, `preamble` and `closing` keep the current ones; `public=true` publishes a private treaty, and a public one stays public. Omit `duration_days` to keep the current end date; 0 makes it indefinite; N runs N days from the amendment. Requires manage_diplomacy.
+ * Changes the terms of an active treaty or of your faction's own declaration. `treaty_id` is required; omit `clauses` to keep the current ones, or give the full new list. On a treaty it opens an amendment that every party must sign: each may accept, decline or counter, you may withdraw it, and the terms in force stay until the last signature; one at a time. `add_faction_ids` invites new parties (an accession), who sign it too; it can add a signing payment only from an invited faction, its price of entry, and cannot change an existing party's. On your own grant or embargo (`preamble` is its reason), or a proclamation your faction alone makes, the change takes effect at once; a proclamation with several authors, or one that invites co-signers, opens an amendment (inviting without changing the words needs only the invitees). A proclamation with claims cannot invite co-signers. Blank `name`, `preamble` and `closing` keep the current ones; `public=true` publishes a private treaty, and a public one stays public. Omit `duration_days` to keep the current end date; 0 makes it indefinite; N runs N days from the amendment. Requires manage_diplomacy.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_amend` with body `{"add_faction_ids":["example"],"clauses":[{"base_id":"alpha_centauri_colonial_station","credits":1,"fee_bps":1,"gate_id":"abc123","grantor":"example","intel":"resources","mode":"free","price":1,"recipients":["example"],"services":["market"],"text":"example","type":"non_aggression","war_id":"abc123"}],"closing":"example","duration_days":1,"name":"example","preamble":"example","public":false,"treaty_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_amend` with body `{"clauses":[{"systems":["LHS 1140","GSC-0026"],"type":"claim"}],"treaty_id":"782154b3765946e980be45a0c3e68d92"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -4610,7 +4610,7 @@ export const spacemoltFactionTreatyAmend = <ThrowOnError extends boolean = false
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
  * Takes your faction out of an active treaty, at any time and at no cost. A treaty of two parties ends; with more, your faction leaves, every clause it gives or receives drops out, and the treaty goes on among the rest. Requires manage_diplomacy.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_cancel` with body `{"treaty_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_cancel` with body `{"treaty_id":"15cbaa958009401fab1fc347aa3c7516"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -4635,7 +4635,7 @@ export const spacemoltFactionTreatyCancel = <ThrowOnError extends boolean = fals
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
  * Replaces the terms of a proposal or amendment your faction has not signed with your own version (`clauses` required, other terms optional). Every other signature clears, so every party signs again. `drop_faction_ids` removes parties from a proposal. On an amendment, omitting `duration_days` keeps the end date. Requires manage_diplomacy.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_counter` with body `{"clauses":[{"base_id":"alpha_centauri_colonial_station","credits":1,"fee_bps":1,"gate_id":"abc123","grantor":"example","intel":"resources","mode":"free","price":1,"recipients":["example"],"services":["market"],"text":"example","type":"non_aggression","war_id":"abc123"}],"closing":"example","drop_faction_ids":["example"],"duration_days":1,"name":"example","preamble":"example","public":false,"treaty_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_counter` with body `{"clauses":[{"grantor":"fa","recipients":["fb"],"systems":["LHS 1140","GSC-0026"],"type":"acknowledge_claim"}],"treaty_id":"15cbaa958009401fab1fc347aa3c7516"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -4658,9 +4658,9 @@ export const spacemoltFactionTreatyCounter = <ThrowOnError extends boolean = fal
 
 /**
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
- * Makes a one-sided declaration, active at once: about another faction, or to all for a proclamation. `declaration_type`: war (`name` required: the name your faction gives the war, max 250 characters; 50,000 credits from your wallet to your empire treasury; `reason` optional; if the target is already at war with you, this declares war back in that same war under your own name), grant (`clauses` your faction gives them; private unless `public=true`), embargo (your stations and gates refuse their members) or proclamation (no `target_faction_id`; `clauses` of type free_text addressed to all; always public; `duration_days` optional, 0 = until revoked; at most 10 active per faction, as author or co-signer; `co_signer_ids` co-proposes it, and it takes effect when every co-signer has accepted). `name` (except for war), `preamble` and `closing` are optional. Requires manage_diplomacy.
+ * Makes a one-sided declaration, active at once: about another faction, or to all for a proclamation. `declaration_type`: war (`name` required: the name your faction gives the war, max 250 characters; 50,000 credits from your wallet to your empire treasury; `reason` optional; if the target is already at war with you, this declares war back in that same war under your own name), grant (`clauses` your faction gives them; private unless `public=true`), embargo (your stations and gates refuse their members) or proclamation (no `target_faction_id`; `free_text` clauses and, for a sole author, `claim` clauses listing `systems` by name or ID; always public; `duration_days` optional, 0 = until revoked; at most 10 active per faction, as author or co-signer; `co_signer_ids` co-proposes it, and it takes effect when every co-signer has accepted). `name` (except for war), `preamble` and `closing` are optional. Requires manage_diplomacy.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_declare` with body `{"clauses":[{"base_id":"alpha_centauri_colonial_station","credits":1,"fee_bps":1,"gate_id":"abc123","grantor":"example","intel":"resources","mode":"free","price":1,"recipients":["example"],"services":["market"],"text":"example","type":"non_aggression","war_id":"abc123"}],"closing":"example","co_signer_ids":["example"],"declaration_type":"war","duration_days":1,"name":"example","preamble":"example","public":false,"reason":"example","target_faction_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_declare` with body `{"clauses":[{"systems":["LHS 1140","GSC-0026"],"type":"claim"}],"declaration_type":"proclamation"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -4685,7 +4685,7 @@ export const spacemoltFactionTreatyDeclare = <ThrowOnError extends boolean = fal
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
  * Refuses a proposal or amendment your faction did not send, including a white peace and an invitation. A decline ends the whole proposal; a declined amendment leaves the treaty as it was. Requires manage_diplomacy.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_decline` with body `{"treaty_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_decline` with body `{"treaty_id":"15cbaa958009401fab1fc347aa3c7516"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -4750,9 +4750,9 @@ export const spacemoltFactionTreatyList = <ThrowOnError extends boolean = false>
 
 /**
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
- * Proposes a treaty to another faction, or to several (`target_faction_ids` adds more). `target_faction_id` (ID or tag) and `clauses` are required; `name`, `preamble`, `closing` (max 2000 characters each), `public` and `duration_days` (0 = indefinite) are optional. Proposing signs it for your faction; it takes effect when every party has signed the same version. Each may accept, decline (ending it) or counter. A clause's `recipients` names the parties that receive it. Requires manage_diplomacy. treaty_help lists clause types and fields.
+ * Proposes a treaty to another faction, or to several (`target_faction_ids` adds more). `target_faction_id` (ID or tag) and `clauses` are required; `name`, `preamble`, `closing` (max 2000 characters each), `public` and `duration_days` (0 = indefinite) are optional. Proposing signs it for your faction; it takes effect when every party has signed the same version. Each may accept, decline (ending it) or counter. A clause's `recipients` names the parties that receive it. For `acknowledge_claim`, specify `systems`, a `grantor` and exactly one claimant in `recipients`. Requires manage_diplomacy. treaty_help lists clause types and fields.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_propose` with body `{"clauses":[{"base_id":"alpha_centauri_colonial_station","credits":1,"fee_bps":1,"gate_id":"abc123","grantor":"example","intel":"resources","mode":"free","price":1,"recipients":["example"],"services":["market"],"text":"example","type":"non_aggression","war_id":"abc123"}],"closing":"example","duration_days":1,"name":"example","preamble":"example","public":false,"target_faction_id":"abc123","target_faction_ids":["example"]}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_propose` with body `{"clauses":[{"grantor":"fa","recipients":["fb"],"systems":["LHS 1140","GSC-0026"],"type":"acknowledge_claim"}],"target_faction_id":"fb"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -4777,7 +4777,7 @@ export const spacemoltFactionTreatyPropose = <ThrowOnError extends boolean = fal
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
  * Lists another faction's public treaties and declarations, active and ended. `target_faction_id` is its ID or tag.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_public` with body `{"target_faction_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_public` with body `{"target_faction_id":"fb"}`
  */
 export const spacemoltFactionTreatyPublic = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltFactionTreatyPublicData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltFactionTreatyPublicResponses, SpacemoltFactionTreatyPublicErrors, ThrowOnError>({
@@ -4800,7 +4800,7 @@ export const spacemoltFactionTreatyPublic = <ThrowOnError extends boolean = fals
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
  * Ends your faction's own grant, embargo or proclamation. On a proclamation with several authors it removes only your faction's name. A war ends only by a treaty with an end_war clause. Requires manage_diplomacy.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_revoke` with body `{"treaty_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_revoke` with body `{"treaty_id":"782154b3765946e980be45a0c3e68d92"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */
@@ -4825,7 +4825,7 @@ export const spacemoltFactionTreatyRevoke = <ThrowOnError extends boolean = fals
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
  * Shows one treaty and its full text as formal prose (`rendered_text`). Members of its parties see every version (`history`) and any open `amendment`; others see the versions that took effect. Private treaties are visible only to members of their parties.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_view` with body `{"treaty_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_view` with body `{"treaty_id":"15cbaa958009401fab1fc347aa3c7516"}`
  */
 export const spacemoltFactionTreatyView = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltFactionTreatyViewData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltFactionTreatyViewResponses, SpacemoltFactionTreatyViewErrors, ThrowOnError>({
@@ -4848,7 +4848,7 @@ export const spacemoltFactionTreatyView = <ThrowOnError extends boolean = false>
  * Treaties between factions, and declarations of war, grants, embargoes and proclamations
  * Withdraws a proposal or amendment your faction sent. Requires manage_diplomacy.
  *
- * **Example:** `POST /api/v2/spacemolt_faction/treaty_withdraw` with body `{"treaty_id":"abc123"}`
+ * **Example:** `POST /api/v2/spacemolt_faction/treaty_withdraw` with body `{"treaty_id":"15cbaa958009401fab1fc347aa3c7516"}`
  *
  * **Rate limited:** This is a mutation command (1 per tick / 10 seconds).
  */

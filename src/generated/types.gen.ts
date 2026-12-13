@@ -2712,6 +2712,10 @@ export type ClientPoiInfo = {
 };
 
 export type ClientSystemInfo = {
+    /**
+     * Active faction claims in faction ID order. Omitted when unclaimed.
+     */
+    claims?: Array<SystemClaim>;
     connections: Array<ClientConnectionInfo>;
     description?: string;
     empire?: string;
@@ -8042,6 +8046,10 @@ export type MapDataSystem = {
      * IDs of every battle running in the system, one per POI, largest first. Omitted when there is none.
      */
     battle_id?: Array<string>;
+    /**
+     * Active faction claims in faction ID order. Omitted when unclaimed.
+     */
+    claims?: Array<SystemClaim>;
     connections: Array<string>;
     empire?: string;
     empire_color?: string;
@@ -8055,6 +8063,10 @@ export type MapDataSystem = {
     is_stronghold?: boolean;
     name: string;
     online: number;
+    /**
+     * Police presence from 0 (none) to 100 (maximum) in this system.
+     */
+    police_level: number;
     x: number;
     y: number;
 };
@@ -8090,6 +8102,10 @@ export type MapGateLink = {
  */
 export type MapSystem = {
     /**
+     * Active faction claims in faction ID order. Omitted when unclaimed.
+     */
+    claims?: Array<SystemClaim>;
+    /**
      * Connected system IDs
      */
     connections?: Array<string>;
@@ -8116,6 +8132,10 @@ export type MapSystem = {
 };
 
 export type MapSystemInfo = {
+    /**
+     * Active faction claims in faction ID order. Omitted when unclaimed.
+     */
+    claims?: Array<SystemClaim>;
     connections: Array<string>;
     description?: string;
     empire?: string;
@@ -14709,6 +14729,25 @@ export type SwitchShipResponse = {
     stored_ship_id: string;
 };
 
+export type SystemClaim = {
+    /**
+     * Primary color of the claiming faction.
+     */
+    faction_color: string;
+    /**
+     * Stable ID of the faction claiming this system.
+     */
+    faction_id: string;
+    /**
+     * Display name of the claiming faction.
+     */
+    faction_name: string;
+    /**
+     * Short tag of the claiming faction.
+     */
+    faction_tag: string;
+};
+
 /**
  * A jump connection to an adjacent system.
  */
@@ -14725,6 +14764,10 @@ export type SystemConnection = {
  * Information about a star system including POIs and connections.
  */
 export type SystemInfo = {
+    /**
+     * Active faction claims in faction ID order. Omitted when unclaimed.
+     */
+    claims?: Array<SystemClaim>;
     connections: Array<SystemConnection>;
     description?: string;
     empire?: string;
@@ -15535,7 +15578,7 @@ export type TreatyActionResponse = {
     /**
      * The action performed.
      */
-    action: 'propose' | 'counter' | 'accept' | 'decline' | 'withdraw' | 'cancel' | 'declare' | 'revoke';
+    action: 'propose' | 'counter' | 'amend' | 'accept' | 'decline' | 'withdraw' | 'cancel' | 'declare' | 'revoke';
     /**
      * Wars an end_war term ended on accept. Omitted when none.
      */
@@ -15576,7 +15619,7 @@ export type TreatyClauseInfo = {
      */
     gate_id?: string;
     /**
-     * Faction ID that gives this term. Omitted when every party gives it to every other.
+     * Faction ID that gives this term or acknowledges the claim. Omitted for mutual terms and proclamations.
      */
     grantor?: string;
     /**
@@ -15592,13 +15635,21 @@ export type TreatyClauseInfo = {
      */
     price?: number;
     /**
-     * Faction IDs that receive this term from the grantor. Omitted when every party but the grantor receives it.
+     * Recipient faction IDs. For acknowledge_claim this always names one claimant. Omitted for proclamations or a grant to all other parties.
      */
     recipients?: Array<string>;
     /**
      * Services a service_access term opens.
      */
     services?: Array<string>;
+    /**
+     * Names recorded for the term in systems order. Omitted for other terms.
+     */
+    system_names?: Array<string>;
+    /**
+     * System IDs covered by claim or acknowledge_claim. Omitted for other terms.
+     */
+    systems?: Array<string>;
     /**
      * Text of a free_text or non_aggression term.
      */
@@ -15762,7 +15813,7 @@ export type TreatyPaymentInfo = {
 };
 
 export type TreatyResponse = ({
-    action: 'accept' | 'cancel' | 'counter' | 'declare' | 'decline' | 'propose' | 'revoke' | 'withdraw';
+    action: 'accept' | 'amend' | 'cancel' | 'counter' | 'declare' | 'decline' | 'propose' | 'revoke' | 'withdraw';
 } & TreatyActionResponse) | ({
     action: 'list' | 'public';
 } & TreatyListResponse) | ({
@@ -24957,7 +25008,7 @@ export type SpacemoltFactionTreatyAmendData = {
          */
         add_faction_ids?: Array<string>;
         /**
-         * Treaty terms, 1 to 30, for propose, counter and a grant declaration. Each clause has a type and the fields that type uses; other fields are ignored.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.
          */
         clauses?: Array<{
             /**
@@ -24977,7 +25028,7 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag of the party that gives the term; the other parties receive it. Omit for a term every party gives every other. Required for signing_payment and tribute (the payer). Ignored for end_war; a grant declaration always uses your faction.
+             * Faction ID or tag that gives this term. Required for acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
@@ -24993,7 +25044,7 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags of the parties that receive the term from the grantor. Needs a grantor. Omit for every other party. With more than two parties, signing_payment and tribute need exactly one (the payee).
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
             /**
@@ -25001,13 +25052,17 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
+             * One or more system names or IDs for claim or acknowledge_claim. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             */
+            systems?: Array<string>;
+            /**
              * Text of a free_text term (required) or a non_aggression term (optional), max 2000 characters.
              */
             text?: string;
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'acknowledge_claim';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25114,7 +25169,7 @@ export type SpacemoltFactionTreatyCancelResponse = SpacemoltFactionTreatyCancelR
 export type SpacemoltFactionTreatyCounterData = {
     body?: {
         /**
-         * Treaty terms, 1 to 30, for propose, counter and a grant declaration. Each clause has a type and the fields that type uses; other fields are ignored.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.
          */
         clauses: Array<{
             /**
@@ -25134,7 +25189,7 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag of the party that gives the term; the other parties receive it. Omit for a term every party gives every other. Required for signing_payment and tribute (the payer). Ignored for end_war; a grant declaration always uses your faction.
+             * Faction ID or tag that gives this term. Required for acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
@@ -25150,7 +25205,7 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags of the parties that receive the term from the grantor. Needs a grantor. Omit for every other party. With more than two parties, signing_payment and tribute need exactly one (the payee).
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
             /**
@@ -25158,13 +25213,17 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
+             * One or more system names or IDs for claim or acknowledge_claim. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             */
+            systems?: Array<string>;
+            /**
              * Text of a free_text term (required) or a non_aggression term (optional), max 2000 characters.
              */
             text?: string;
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'acknowledge_claim';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25235,7 +25294,7 @@ export type SpacemoltFactionTreatyCounterResponse = SpacemoltFactionTreatyCounte
 export type SpacemoltFactionTreatyDeclareData = {
     body?: {
         /**
-         * Treaty terms, 1 to 30, for propose, counter and a grant declaration. Each clause has a type and the fields that type uses; other fields are ignored.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.
          */
         clauses?: Array<{
             /**
@@ -25255,7 +25314,7 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag of the party that gives the term; the other parties receive it. Omit for a term every party gives every other. Required for signing_payment and tribute (the payer). Ignored for end_war; a grant declaration always uses your faction.
+             * Faction ID or tag that gives this term. Required for acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
@@ -25271,7 +25330,7 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags of the parties that receive the term from the grantor. Needs a grantor. Omit for every other party. With more than two parties, signing_payment and tribute need exactly one (the payee).
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
             /**
@@ -25279,13 +25338,17 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
+             * One or more system names or IDs for claim or acknowledge_claim. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             */
+            systems?: Array<string>;
+            /**
              * Text of a free_text term (required) or a non_aggression term (optional), max 2000 characters.
              */
             text?: string;
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'acknowledge_claim';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25296,7 +25359,7 @@ export type SpacemoltFactionTreatyDeclareData = {
          */
         closing?: string;
         /**
-         * Factions (IDs or tags) to co-sign a proclamation, for declare. It takes effect, and is posted, when every co-signer has signed it.
+         * Factions (IDs or tags) to co-sign a free_text proclamation without claims. It takes effect when every co-signer has signed it.
          */
         co_signer_ids?: Array<string>;
         /**
@@ -25474,7 +25537,7 @@ export type SpacemoltFactionTreatyListResponse = SpacemoltFactionTreatyListRespo
 export type SpacemoltFactionTreatyProposeData = {
     body?: {
         /**
-         * Treaty terms, 1 to 30, for propose, counter and a grant declaration. Each clause has a type and the fields that type uses; other fields are ignored.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.
          */
         clauses: Array<{
             /**
@@ -25494,7 +25557,7 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag of the party that gives the term; the other parties receive it. Omit for a term every party gives every other. Required for signing_payment and tribute (the payer). Ignored for end_war; a grant declaration always uses your faction.
+             * Faction ID or tag that gives this term. Required for acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
@@ -25510,7 +25573,7 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags of the parties that receive the term from the grantor. Needs a grantor. Omit for every other party. With more than two parties, signing_payment and tribute need exactly one (the payee).
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
             /**
@@ -25518,13 +25581,17 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
+             * One or more system names or IDs for claim or acknowledge_claim. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             */
+            systems?: Array<string>;
+            /**
              * Text of a free_text term (required) or a non_aggression term (optional), max 2000 characters.
              */
             text?: string;
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'acknowledge_claim';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
