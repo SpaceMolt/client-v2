@@ -97,6 +97,14 @@ export class ArgError extends Error {
   }
 }
 
+function parseJson(value: string): unknown {
+  try {
+    return JSON.parse(value);
+  } catch {
+    throw new ArgError(`Invalid JSON value: ${value}`);
+  }
+}
+
 export function coerceValue(value: string, type: string): unknown {
   switch (type) {
     case 'integer': {
@@ -117,6 +125,12 @@ export function coerceValue(value: string, type: string): unknown {
       if (value === 'true') return true;
       if (value === 'false') return false;
       throw new ArgError(`Invalid boolean value: "${value}" (use "true" or "false")`);
+    case 'array':
+      // A plain comma list is shorthand for an array of strings (IDs, tags).
+      if (!value.trimStart().startsWith('[')) return value.split(',').map(s => s.trim());
+      return parseJson(value);
+    case 'object':
+      return parseJson(value);
     default:
       return value;
   }
