@@ -7361,6 +7361,10 @@ export type IntelEntry = {
     name: string;
     pois?: Array<IntelPoi>;
     police_level: number;
+    /**
+     * System coordinates in Galactic Units. Omitted for unknown systems and private frontier systems the source pool has not charted.
+     */
+    position?: GalacticPosition;
     submitted_at_tick: number;
     submitted_by: string;
     submitter_name: string;
@@ -15710,9 +15714,67 @@ export type TreatyClauseInfo = {
     war_id?: string;
 };
 
+export type TreatyDiffResponse = {
+    /**
+     * Always diff.
+     */
+    action: 'diff';
+    /**
+     * New terms. For territorial clauses only the systems gaining each term. Empty if none.
+     */
+    added_clauses: Array<TreatyClauseInfo>;
+    /**
+     * Faction IDs joining between versions including proposed accessions. Empty if none.
+     */
+    added_parties: Array<string>;
+    /**
+     * Changes to text outside clauses or to visibility / duration / tribute order. Empty if unchanged.
+     */
+    changes: Array<TreatyFieldChange>;
+    /**
+     * Earlier effective version number starting at 1.
+     */
+    from_version: number;
+    /**
+     * True for an open amendment. False when both versions took effect.
+     */
+    pending: boolean;
+    /**
+     * Old terms. For territorial clauses only the systems losing each term. Empty if none.
+     */
+    removed_clauses: Array<TreatyClauseInfo>;
+    /**
+     * Faction IDs leaving between versions. Empty if none.
+     */
+    removed_parties: Array<string>;
+    /**
+     * Later version number. Skipped numbers can include unsigned proposals.
+     */
+    to_version: number;
+    /**
+     * ID of the treaty or declaration compared.
+     */
+    treaty_id: string;
+};
+
+export type TreatyFieldChange = {
+    /**
+     * New value as text. Empty for absent text. Zero days means indefinite. Expiry is RFC 3339 or relative to pending signature.
+     */
+    after: string;
+    /**
+     * Original value as text. Empty for absent text. Zero days means indefinite.
+     */
+    before: string;
+    /**
+     * Changed term: name / preamble / closing / public / duration_days / ends_at / tribute_order (payments in processing order).
+     */
+    field: string;
+};
+
 export type TreatyInfo = {
     /**
-     * Open amendment of an active treaty: the new terms one party proposed. proposed_by may withdraw it; every party and invitee that has not signed may accept, decline or counter. Omitted when none is open, and for non-parties.
+     * Open amendment of an active treaty: the new terms one party proposed. proposed_by may withdraw it; every party and invitee that has not signed may accept, decline or counter. Omitted when none is open, or for viewers outside the parties and invited factions.
      */
     amendment?: TreatyVersionInfo;
     /**
@@ -15752,7 +15814,7 @@ export type TreatyInfo = {
      */
     ends_at?: string;
     /**
-     * Versions, oldest first. Present only on action=view. Members of the parties see every version; others see only those that took effect.
+     * Versions, oldest first. Present only on action=view. Parties and invitees see every version. Others see only versions that took effect.
      */
     history?: Array<TreatyVersionInfo>;
     /**
@@ -15865,6 +15927,8 @@ export type TreatyResponse = ({
 } & TreatyListResponse) | ({
     action: 'view';
 } & TreatyViewResponse) | ({
+    action: 'diff';
+} & TreatyDiffResponse) | ({
     action: 'help';
 } & CommandHelpResponse);
 
@@ -16145,7 +16209,7 @@ export type UseItemResponse = {
     origin_poi?: string;
     origin_system?: string;
     /**
-     * Username of the pilot who placed a recovered mine. Omitted unless clear_outcome is recovered.
+     * Player username or pirate name for a recovered mine. Omitted unless clear_outcome is recovered.
      */
     placer?: string;
     quantity_remaining: number;
@@ -16955,7 +17019,7 @@ export type WaitingPassengerView = {
     class: string;
     destination: string;
     /**
-     * True when station access rules currently deny you docking. Omitted otherwise. Reputation and temporary closures are separate.
+     * True when station access rules deny you docking or the destination station is offline. Omitted otherwise. Reputation and active battles are separate.
      */
     destination_access_denied?: boolean;
     destination_name: string;
@@ -25051,7 +25115,7 @@ export type SpacemoltFactionTreatyAcceptData = {
          */
         confirm_wars?: boolean;
         /**
-         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
         treaty_id: string;
     };
@@ -25176,7 +25240,7 @@ export type SpacemoltFactionTreatyAmendData = {
          */
         public?: boolean;
         /**
-         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
         treaty_id: string;
     };
@@ -25216,7 +25280,7 @@ export type SpacemoltFactionTreatyAmendResponse = SpacemoltFactionTreatyAmendRes
 export type SpacemoltFactionTreatyCancelData = {
     body?: {
         /**
-         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
         treaty_id: string;
     };
@@ -25341,7 +25405,7 @@ export type SpacemoltFactionTreatyCounterData = {
          */
         public?: boolean;
         /**
-         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
         treaty_id: string;
     };
@@ -25514,7 +25578,7 @@ export type SpacemoltFactionTreatyDeclareResponse = SpacemoltFactionTreatyDeclar
 export type SpacemoltFactionTreatyDeclineData = {
     body?: {
         /**
-         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
         treaty_id: string;
     };
@@ -25550,6 +25614,56 @@ export type SpacemoltFactionTreatyDeclineResponses = {
 };
 
 export type SpacemoltFactionTreatyDeclineResponse = SpacemoltFactionTreatyDeclineResponses[keyof SpacemoltFactionTreatyDeclineResponses];
+
+export type SpacemoltFactionTreatyDiffData = {
+    body?: {
+        /**
+         * Earlier version for diff. Defaults to the last version that took effect before the target.
+         */
+        from_version?: number;
+        /**
+         * For diff, compare the open amendment instead of a signed version. Parties and invitees only. Defaults to false.
+         */
+        pending?: boolean;
+        /**
+         * Later version for diff. Defaults to the latest version that took effect. Omit for pending=true.
+         */
+        to_version?: number;
+        /**
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
+         */
+        treaty_id: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v2/spacemolt_faction/treaty_diff';
+};
+
+export type SpacemoltFactionTreatyDiffErrors = {
+    /**
+     * Bad request — invalid params, unknown command, or game error
+     */
+    400: unknown;
+    /**
+     * Not authenticated — missing or invalid session
+     */
+    401: unknown;
+    /**
+     * Rate limited — mutations allow 1 per tick (10 seconds)
+     */
+    429: unknown;
+};
+
+export type SpacemoltFactionTreatyDiffResponses = {
+    /**
+     * Result. structuredContent type: TreatyDiffResponse
+     */
+    200: V2Response & {
+        structuredContent?: TreatyDiffResponse;
+    };
+};
+
+export type SpacemoltFactionTreatyDiffResponse = SpacemoltFactionTreatyDiffResponses[keyof SpacemoltFactionTreatyDiffResponses];
 
 export type SpacemoltFactionTreatyHelpData = {
     body?: {
@@ -25787,7 +25901,7 @@ export type SpacemoltFactionTreatyPublicResponse = SpacemoltFactionTreatyPublicR
 export type SpacemoltFactionTreatyRevokeData = {
     body?: {
         /**
-         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
         treaty_id: string;
     };
@@ -25827,7 +25941,7 @@ export type SpacemoltFactionTreatyRevokeResponse = SpacemoltFactionTreatyRevokeR
 export type SpacemoltFactionTreatyViewData = {
     body?: {
         /**
-         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
         treaty_id: string;
     };
@@ -25865,7 +25979,7 @@ export type SpacemoltFactionTreatyViewResponse = SpacemoltFactionTreatyViewRespo
 export type SpacemoltFactionTreatyWithdrawData = {
     body?: {
         /**
-         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.
+         * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
         treaty_id: string;
     };

@@ -1566,7 +1566,7 @@ const entries: [string, CommandMeta][] = [
     action: "treaty_accept",
     operationId: "spacemolt_faction_treaty_accept",
     summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
-    params: [{"name":"confirm_wars","type":"boolean","description":"Confirm joining the wars a war pact brings, for accept.","required":false,"positionalIndex":-1},{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.","required":true,"positionalIndex":-1}],
+    params: [{"name":"confirm_wars","type":"boolean","description":"Confirm joining the wars a war pact brings, for accept.","required":false,"positionalIndex":-1},{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_faction/treaty_amend", {
@@ -1574,7 +1574,7 @@ const entries: [string, CommandMeta][] = [
     action: "treaty_amend",
     operationId: "spacemolt_faction_treaty_amend",
     summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
-    params: [{"name":"add_faction_ids","type":"array","description":"Factions (IDs or tags) an amend invites to join as parties (an accession). They, and every party, must sign it. On a proclamation with unchanged words only they need to sign.","required":false,"positionalIndex":-1},{"name":"clauses","type":"array","description":"One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.","required":false,"positionalIndex":-1},{"name":"closing","type":"string","description":"Free-text closing (max 2000 characters).","required":false,"positionalIndex":-1},{"name":"duration_days","type":"integer","description":"Days in force after signing, or after a proclamation or amendment; 0 = indefinite. For amend, or a counter to an amendment, omit it to keep the current end date.","required":false,"positionalIndex":-1},{"name":"name","type":"string","description":"Treaty name. For a war declaration: the war's name, required, max 250 characters.","required":false,"positionalIndex":-1},{"name":"preamble","type":"string","description":"Free-text preamble (max 2000 characters).","required":false,"positionalIndex":-1},{"name":"public","type":"boolean","description":"Whether anyone can read the treaty once signed.","required":false,"positionalIndex":-1},{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.","required":true,"positionalIndex":-1}],
+    params: [{"name":"add_faction_ids","type":"array","description":"Factions (IDs or tags) an amend invites to join as parties (an accession). They, and every party, must sign it. On a proclamation with unchanged words only they need to sign.","required":false,"positionalIndex":-1},{"name":"clauses","type":"array","description":"One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.","required":false,"positionalIndex":-1},{"name":"closing","type":"string","description":"Free-text closing (max 2000 characters).","required":false,"positionalIndex":-1},{"name":"duration_days","type":"integer","description":"Days in force after signing, or after a proclamation or amendment; 0 = indefinite. For amend, or a counter to an amendment, omit it to keep the current end date.","required":false,"positionalIndex":-1},{"name":"name","type":"string","description":"Treaty name. For a war declaration: the war's name, required, max 250 characters.","required":false,"positionalIndex":-1},{"name":"preamble","type":"string","description":"Free-text preamble (max 2000 characters).","required":false,"positionalIndex":-1},{"name":"public","type":"boolean","description":"Whether anyone can read the treaty once signed.","required":false,"positionalIndex":-1},{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_faction/treaty_cancel", {
@@ -1582,7 +1582,7 @@ const entries: [string, CommandMeta][] = [
     action: "treaty_cancel",
     operationId: "spacemolt_faction_treaty_cancel",
     summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
-    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.","required":true,"positionalIndex":-1}],
+    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_faction/treaty_counter", {
@@ -1590,7 +1590,7 @@ const entries: [string, CommandMeta][] = [
     action: "treaty_counter",
     operationId: "spacemolt_faction_treaty_counter",
     summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
-    params: [{"name":"clauses","type":"array","description":"One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.","required":true,"positionalIndex":-1},{"name":"closing","type":"string","description":"Free-text closing (max 2000 characters).","required":false,"positionalIndex":-1},{"name":"drop_faction_ids","type":"array","description":"Parties (IDs or tags) a counter removes from a proposal, for counter. A counter cannot add a party.","required":false,"positionalIndex":-1},{"name":"duration_days","type":"integer","description":"Days in force after signing, or after a proclamation or amendment; 0 = indefinite. For amend, or a counter to an amendment, omit it to keep the current end date.","required":false,"positionalIndex":-1},{"name":"name","type":"string","description":"Treaty name. For a war declaration: the war's name, required, max 250 characters.","required":false,"positionalIndex":-1},{"name":"preamble","type":"string","description":"Free-text preamble (max 2000 characters).","required":false,"positionalIndex":-1},{"name":"public","type":"boolean","description":"Whether anyone can read the treaty once signed.","required":false,"positionalIndex":-1},{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.","required":true,"positionalIndex":-1}],
+    params: [{"name":"clauses","type":"array","description":"One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.","required":true,"positionalIndex":-1},{"name":"closing","type":"string","description":"Free-text closing (max 2000 characters).","required":false,"positionalIndex":-1},{"name":"drop_faction_ids","type":"array","description":"Parties (IDs or tags) a counter removes from a proposal, for counter. A counter cannot add a party.","required":false,"positionalIndex":-1},{"name":"duration_days","type":"integer","description":"Days in force after signing, or after a proclamation or amendment; 0 = indefinite. For amend, or a counter to an amendment, omit it to keep the current end date.","required":false,"positionalIndex":-1},{"name":"name","type":"string","description":"Treaty name. For a war declaration: the war's name, required, max 250 characters.","required":false,"positionalIndex":-1},{"name":"preamble","type":"string","description":"Free-text preamble (max 2000 characters).","required":false,"positionalIndex":-1},{"name":"public","type":"boolean","description":"Whether anyone can read the treaty once signed.","required":false,"positionalIndex":-1},{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_faction/treaty_declare", {
@@ -1606,7 +1606,15 @@ const entries: [string, CommandMeta][] = [
     action: "treaty_decline",
     operationId: "spacemolt_faction_treaty_decline",
     summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
-    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.","required":true,"positionalIndex":-1}],
+    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
+    isAmbiguous: false,
+  }],
+  ["spacemolt_faction/treaty_diff", {
+    toolGroup: "spacemolt_faction",
+    action: "treaty_diff",
+    operationId: "spacemolt_faction_treaty_diff",
+    summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
+    params: [{"name":"from_version","type":"integer","description":"Earlier version for diff. Defaults to the last version that took effect before the target.","required":false,"positionalIndex":-1},{"name":"pending","type":"boolean","description":"For diff, compare the open amendment instead of a signed version. Parties and invitees only. Defaults to false.","required":false,"positionalIndex":-1},{"name":"to_version","type":"integer","description":"Later version for diff. Defaults to the latest version that took effect. Omit for pending=true.","required":false,"positionalIndex":-1},{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_faction/treaty_help", {
@@ -1646,7 +1654,7 @@ const entries: [string, CommandMeta][] = [
     action: "treaty_revoke",
     operationId: "spacemolt_faction_treaty_revoke",
     summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
-    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.","required":true,"positionalIndex":-1}],
+    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_faction/treaty_view", {
@@ -1654,7 +1662,7 @@ const entries: [string, CommandMeta][] = [
     action: "treaty_view",
     operationId: "spacemolt_faction_treaty_view",
     summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
-    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.","required":true,"positionalIndex":-1}],
+    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_faction/treaty_withdraw", {
@@ -1662,7 +1670,7 @@ const entries: [string, CommandMeta][] = [
     action: "treaty_withdraw",
     operationId: "spacemolt_faction_treaty_withdraw",
     summary: "Treaties between factions, and declarations of war, grants, embargoes and proclamations",
-    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke and view.","required":true,"positionalIndex":-1}],
+    params: [{"name":"treaty_id","type":"string","description":"Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_faction/visit_room", {
