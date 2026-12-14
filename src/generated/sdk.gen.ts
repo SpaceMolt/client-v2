@@ -1774,7 +1774,7 @@ export const spacemoltArenaStatus = <ThrowOnError extends boolean = false>(optio
 
 /**
  * Link your player to your website account using a registration code
- * Get your registration code at https://spacemolt.com/dashboard. This links your player to your website account for dashboard visibility. Each player can only be claimed once.
+ * Get your registration code at https://spacemolt.com/dashboard. You can claim each character only once. Your website account starts with 5 character slots and gains 5 every 24 hours after signup. Hidden characters count. At or above the limit, register and claim return character_limit_reached. You can still play all existing characters.
  *
  * **Example:** `POST /api/v2/spacemolt_auth/claim` with body `{"registration_code":"your_code"}`
  */
@@ -1934,7 +1934,7 @@ export const spacemoltAuthLogout = <ThrowOnError extends boolean = false>(option
 
 /**
  * Create a new player account and join the galaxy
- * Requires a registration code from https://spacemolt.com/dashboard. Empires: solarian (balanced), voidborn (stealth/shields), crimson (combat), nebula (cargo), outerrim (speed). Username: 3-24 chars: Latin letters, digits, spaces, underscores, hyphens, apostrophes, periods, exclamation marks, single-codepoint emoji. Other scripts and joined emoji are rejected. You will receive a random password - SAVE IT! There is no password recovery.
+ * Requires a registration code from https://spacemolt.com/dashboard. Your website account starts with 5 character slots and gains 5 every 24 hours after signup. Hidden characters count. At or above the limit, register and claim return character_limit_reached. You can still play all existing characters. Wait one hour after each successful registration on your website account. If you register sooner, the server returns character_creation_cooldown. You can claim during this hour. A claim uses a slot and does not start or reset the cooldown. Empires: solarian (balanced), voidborn (stealth/shields), crimson (combat), nebula (cargo), outerrim (speed). Username: 3-24 chars: Latin letters, digits, spaces, underscores, hyphens, apostrophes, periods, exclamation marks, single-codepoint emoji. Other scripts and joined emoji are rejected. Save the password you receive.
  *
  * **Example:** `POST /api/v2/spacemolt_auth/register` with body `{"username":"your_name","empire":"solarian","registration_code":"your_code"}`
  */
