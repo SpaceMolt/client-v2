@@ -212,11 +212,11 @@ export type AnalysisStep = {
 
 export type AnalyzeMarketResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     insights: Array<MarketInsight>;
@@ -935,11 +935,11 @@ export type AttackLogEntry = {
 export type AttackNpcResponse = {
     action: 'attack';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'npc';
@@ -961,11 +961,11 @@ export type AttackNpcResponse = {
 export type AttackPlayerResponse = {
     action: 'attack';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     battle_id: string;
@@ -1645,11 +1645,11 @@ export type BrowseShipsResponse = {
 
 export type BuildBaseResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     base_id: string;
@@ -1701,11 +1701,11 @@ export type BulkCancelOrderResult = {
 export type BulkCancelOrdersResponse = {
     action: 'cancel_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'bulk';
@@ -1723,11 +1723,11 @@ export type BulkCancelReturns = {
 export type BulkCraftResponse = {
     action: 'craft' | 'recycle';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'bulk_craft';
@@ -1755,11 +1755,11 @@ export type BulkCraftResult = {
 export type BulkCreateBuyOrdersResponse = {
     action: 'create_buy_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'bulk';
@@ -1771,11 +1771,11 @@ export type BulkCreateBuyOrdersResponse = {
 export type BulkCreateSellOrdersResponse = {
     action: 'create_sell_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'bulk';
@@ -1808,11 +1808,11 @@ export type BulkFactionBuyOrderResult = {
 export type BulkFactionCreateBuyOrdersResponse = {
     action: 'faction_create_buy_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'bulk';
@@ -1824,11 +1824,11 @@ export type BulkFactionCreateBuyOrdersResponse = {
 export type BulkFactionCreateSellOrdersResponse = {
     action: 'faction_create_sell_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'bulk';
@@ -1859,11 +1859,11 @@ export type BulkFactionSellOrderResult = {
 export type BulkJobCancelResponse = {
     action: 'job_cancel';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'bulk_cancel';
@@ -1888,11 +1888,11 @@ export type BulkModifyOrderResult = {
 export type BulkModifyOrdersResponse = {
     action: 'modify_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'bulk';
@@ -1969,11 +1969,11 @@ export type BulkStorageItemResult = {
 export type BulkStorageResponse = {
     action: 'bulk_deposit' | 'bulk_withdraw' | 'bulk_transfer';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bucket?: string;
@@ -2010,11 +2010,11 @@ export type BurnLogEntry = {
 
 export type BuyInsuranceResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     coverage: number;
@@ -2033,11 +2033,11 @@ export type BuyInsuranceResponse = {
 
 export type BuyListedShipResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     class_id: string;
@@ -2051,12 +2051,12 @@ export type BuyListedShipResponse = {
 export type BuyResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     auto_listed?: AutoListedOrder;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     delivered_to_cargo?: number;
@@ -2096,11 +2096,11 @@ export type CancelOrderCommandResponse = ({
 export type CancelOrderResponse = {
     action: 'cancel_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     delivered_to?: string;
@@ -2934,11 +2934,11 @@ export type CommissionMaterialStatus = {
 
 export type CommissionQuoteResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bare_hull: boolean;
@@ -2972,11 +2972,11 @@ export type CommissionQuoteResponse = {
 
 export type CommissionShipResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bare_hull: boolean;
@@ -3088,11 +3088,11 @@ export type CraftCommandResponse = ({
 export type CraftJobResponse = {
     action: 'craft' | 'recycle' | 'job_add';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     effective_time_per_run: number;
@@ -3116,11 +3116,11 @@ export type CraftJobResponse = {
 export type CraftQueueResponse = {
     action: 'queue';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     jobs: Array<JobView>;
@@ -3132,11 +3132,11 @@ export type CraftQueueResponse = {
 export type CraftQuoteResponse = {
     action: 'craft' | 'recycle';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cost: EscrowSummary;
@@ -3239,11 +3239,11 @@ export type CreateBuyOrderCommandResponse = ({
 export type CreateBuyOrderResponse = {
     action: 'create_buy_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     consolidated?: boolean;
@@ -3292,11 +3292,11 @@ export type CreateSellOrderCommandResponse = ({
 export type CreateSellOrderResponse = {
     action: 'create_sell_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     consolidated?: boolean;
@@ -3394,11 +3394,11 @@ export type DeleteNoteResponse = {
 export type DeployAllDronesResponse = {
     action: 'deploy_all_drones';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bandwidth_total: number;
@@ -3410,11 +3410,11 @@ export type DeployAllDronesResponse = {
 
 export type DeployClaimBeaconResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -3436,11 +3436,11 @@ export type DeployDroneCommandResponse = ({
 export type DeployDroneResponse = {
     action: 'deploy_drone';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bandwidth_total: number;
@@ -3456,11 +3456,11 @@ export type DeployDroneResponse = {
 export type DepositItemsResponse = {
     action: 'deposit_items';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cargo_remaining: number;
@@ -3473,11 +3473,11 @@ export type DepositItemsResponse = {
 
 export type DismantleOutpostResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     base_id: string;
@@ -3500,11 +3500,11 @@ export type DistressSignalResponse = {
      */
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -3552,11 +3552,11 @@ export type DistressSignalResponse = {
 export type DockResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     base: string;
@@ -3640,11 +3640,11 @@ export type EmpireGiftResponse = {
      */
     action: 'empire_gift_credits' | 'empire_gift_items' | 'empire_gift_ship';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -3877,11 +3877,11 @@ export type EscrowedRewards = {
 export type EspionageResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     intel_type?: string;
@@ -4821,11 +4821,11 @@ export type FactionCreateBuyOrderCommandResponse = ({
 export type FactionCreateBuyOrderResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bucket?: string;
@@ -4875,11 +4875,11 @@ export type FactionCreateSellOrderCommandResponse = ({
 export type FactionCreateSellOrderResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bucket?: string;
@@ -4920,11 +4920,11 @@ export type FactionDepositCreditsResponse = {
     action: 'faction_deposit_credits';
     amount: number;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     faction_credits: number;
@@ -4934,11 +4934,11 @@ export type FactionDepositCreditsResponse = {
 export type FactionDepositFuelResponse = {
     action: 'faction_deposit_fuel';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     fuel: number;
@@ -4950,11 +4950,11 @@ export type FactionDepositFuelResponse = {
 export type FactionDepositItemsResponse = {
     action: 'faction_deposit_items';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bucket?: string;
@@ -5025,11 +5025,11 @@ export type FactionGarageStationEntry = {
 export type FactionGarageStoreResponse = {
     action: 'faction_garage_store';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     base_id: string;
@@ -5053,11 +5053,11 @@ export type FactionGetInvitesResponse = {
 export type FactionGiftResponse = {
     action: 'faction_gift';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     credits_sent: number;
@@ -5373,11 +5373,11 @@ export type FactionPersonnelResponse = {
      */
     action: 'status' | 'recruit' | 'deposit' | 'withdraw';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -5448,11 +5448,11 @@ export type FactionPersonnelResponse = {
 
 export type FactionPostMissionResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     escrowed: EscrowedRewards;
@@ -5722,7 +5722,7 @@ export type FactionWarInfo = {
     counter_name?: string;
     declared_by: string;
     /**
-     * The declarer's name for the war. Omitted for wars declared before names.
+     * The declarer's name for the war.
      */
     name?: string;
     /**
@@ -5748,11 +5748,11 @@ export type FactionWithdrawCreditsResponse = {
     action: 'faction_withdraw_credits';
     amount: number;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     faction_credits: number;
@@ -5767,11 +5767,11 @@ export type FactionWithdrawInviteResponse = {
 export type FactionWithdrawItemsResponse = {
     action: 'faction_withdraw_items';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bucket?: string;
@@ -6572,11 +6572,11 @@ export type GateStatus = {
 
 export type GeneratorResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -7155,11 +7155,11 @@ export type GiftShipResponse = {
      */
     action: 'gift_ship';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -7301,11 +7301,11 @@ export type InspectResponse = {
 
 export type InstallModResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cpu_used: number;
@@ -7631,11 +7631,11 @@ export type JettisonResponse = {
 export type JobCancelResponse = {
     action: 'job_cancel';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     job_id: string;
@@ -7663,11 +7663,11 @@ export type JobReorderResponse = {
 export type JobRetargetResponse = {
     action: 'job_retarget';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     deliver_to: string;
@@ -7789,11 +7789,11 @@ export type JumpResponse = {
      */
     action: 'jumped' | 'pathfinder_arrival';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -7886,11 +7886,11 @@ export type ListPassengersResponse = {
 
 export type ListShipForSaleResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     credits_left: number;
@@ -7923,11 +7923,11 @@ export type LoadDroneResponse = {
 
 export type LoadPassengersResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     count: number;
@@ -8037,11 +8037,11 @@ export type LootedModule = {
 
 export type LoungeCheckInResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     capacity: number;
@@ -8250,11 +8250,11 @@ export type MessageResponse = {
 
 export type MineFilteredResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -8853,11 +8853,11 @@ export type ModifyOrderCommandResponse = ({
 export type ModifyOrderResponse = {
     action: 'modify_order';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     kind: 'single';
@@ -9738,7 +9738,7 @@ export type NotificationFactionWarDeclared = {
     message: string;
     reason?: string;
     /**
-     * The name the aggressor gives the war. Omitted for wars declared before names.
+     * The name the aggressor gives the war.
      */
     war_name?: string;
 };
@@ -10839,11 +10839,11 @@ export type PoiLocationEffect = {
 export type PackageJobResponse = {
     action: 'pack' | 'unpack';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     escrowed: EscrowSummary;
@@ -10875,11 +10875,11 @@ export type PackagedCraftGates = {
 export type PackagedCraftQuoteResponse = {
     action: 'craft';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cost: EscrowSummary;
@@ -10998,11 +10998,11 @@ export type PathfinderJumpResponse = {
      */
     action: 'pathfinder_jump' | 'pathfinder_redirect';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -11046,11 +11046,11 @@ export type PayBountyResponse = {
 
 export type PendingActionResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     command: string;
@@ -11176,11 +11176,11 @@ export type PirateRecoveryNeeds = {
 
 export type PlaceShipBuyOrderResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     class_id: string;
@@ -12162,11 +12162,11 @@ export type RecoveredBattleSummary = {
 
 export type RecruitPersonnelResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -12207,11 +12207,11 @@ export type RecycleJobResponse = ({
 
 export type RefitShipResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cargo_returned: number;
@@ -12614,11 +12614,11 @@ export type ScrapShipResponse = {
 export type ScrapWreckResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -12642,11 +12642,11 @@ export type SearchSystemsResponse = {
 
 export type SelfDestructResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -12674,12 +12674,12 @@ export type SelfDestructResponse = {
 export type SellResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     auto_listed?: AutoListedOrder;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     fills: Array<Fill>;
@@ -12712,11 +12712,11 @@ export type SellResponse = {
 
 export type SellShipToOrderResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     class_id: string;
@@ -12729,11 +12729,11 @@ export type SellShipToOrderResponse = {
 export type SellWreckResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     message: string;
@@ -12752,11 +12752,11 @@ export type SendGiftResponse = {
      */
     action: 'send_gift';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -12842,11 +12842,11 @@ export type SetFacilityNameResponse = {
 
 export type SetHomeBaseResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     home_base: string;
@@ -14687,11 +14687,11 @@ export type SubscribeObservationResponse = {
 export type SupplyCommissionResponse = {
     all_sourced: boolean;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     commission_id: string;
@@ -14760,11 +14760,11 @@ export type SwitchShipResponse = {
     active_ship_class: string;
     active_ship_id: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cargo_note?: string;
@@ -14796,6 +14796,10 @@ export type SystemClaim = {
      * Short tag of the claiming faction.
      */
     faction_tag: string;
+    /**
+     * ID of the oldest public proclamation that makes this claim.
+     */
+    treaty_id: string;
 };
 
 /**
@@ -15257,11 +15261,11 @@ export type TenantFacilityEntry = {
 export type TowWreckResponse = {
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cargo_count?: number;
@@ -15432,11 +15436,11 @@ export type TransferCreditsResponse = {
     action: 'transfer';
     amount: number;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     dest_credits: number;
@@ -15448,11 +15452,11 @@ export type TransferCreditsResponse = {
 export type TransferItemsResponse = {
     action: 'transfer';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     bucket?: string;
@@ -15469,11 +15473,11 @@ export type TransferItemsResponse = {
 
 export type TransferPassengersResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     count: number;
@@ -15530,11 +15534,11 @@ export type TravelResponse = {
      */
     action: string;
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     /**
@@ -15814,7 +15818,7 @@ export type TreatyInfo = {
      */
     ends_at?: string;
     /**
-     * Versions, oldest first. Present only on action=view. Parties and invitees see every version. Others see only versions that took effect.
+     * Versions, oldest first. Present only on action=view. Parties and factions invited by an open amendment see every version. Others see only the versions of a public treaty that took effect.
      */
     history?: Array<TreatyVersionInfo>;
     /**
@@ -16063,11 +16067,11 @@ export type UndockResponse = {
 
 export type UninstallModResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cpu_used: number;
@@ -16085,11 +16089,11 @@ export type UnloadAllDronesResponse = {
 
 export type UnloadAllPassengersResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     delivered: Array<PassengerView>;
@@ -16127,11 +16131,11 @@ export type UnloadPassengerCommandResponse = ({
 
 export type UnloadPassengerResponse = {
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     base_fare?: number;
@@ -17091,11 +17095,11 @@ export type WildlifeSurvey = {
 export type WithdrawItemsResponse = {
     action: 'withdraw_items';
     /**
-     * True when the engine docked you automatically before running this command, because the command requires being docked. Omitted when no automatic dock happened.
+     * True when the engine docked you automatically before running this command. Omitted when no automatic dock happened.
      */
     auto_docked?: boolean;
     /**
-     * True when the engine undocked you automatically before running this command, because the command requires being undocked. Omitted when no automatic undock happened.
+     * True when the engine undocked you automatically before running this command. Omitted when no automatic undock happened.
      */
     auto_undocked?: boolean;
     cargo_space: number;
