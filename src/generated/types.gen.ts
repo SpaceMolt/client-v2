@@ -2634,6 +2634,21 @@ export type ClaimInsuranceResponse = {
     policies: Array<InsurancePolicy>;
 };
 
+export type ClaimLaw = {
+    /**
+     * UTC start time of this restriction and price. Future times give notice. Omitted from terms without an assigned effective date.
+     */
+    effective_at?: string;
+    /**
+     * Voluntary fine in credits per accusation. Omitted when this law allows no fine.
+     */
+    fine?: number;
+    /**
+     * Restriction on outsiders. One of murder, aggression, piracy, mine_placement, entry or extraction. Aggression includes murder and replaces it.
+     */
+    type: string;
+};
+
 export type ClaimPrizeResponse = {
     /**
      * Fit crew committed to fly the prize home. They leave your available complement for the whole trip and come back on delivery, to the place crew_disposition names.
@@ -4849,6 +4864,10 @@ export type FactionCreateBuyOrderResponse = {
 
 export type FactionCreateRolePermissions = {
     invite: boolean;
+    /**
+     * Allows issuing and waiving fines and reading the faction list. Defaults to leaders only.
+     */
+    issue_fines: boolean;
     kick: boolean;
     manage_bases: boolean;
     manage_diplomacy: boolean;
@@ -4985,6 +5004,10 @@ export type FactionEditRoleUpdates = {
 
 export type FactionEditUpdates = {
     charter?: string;
+    /**
+     * True to deny docking for unpaid fines owed to this faction. False disables the policy. Omitted unless requested.
+     */
+    deny_docking_unpaid_fines?: boolean;
     description?: string;
     primary_color?: string;
     secondary_color?: string;
@@ -4998,6 +5021,53 @@ export type FactionFacilityPresence = {
     name: string;
     type: string;
     under_construction?: boolean;
+};
+
+export type FactionFine = {
+    /**
+     * RFC3339 time the officer alleged in UTC. Defaults to the issue time.
+     */
+    alleged_at: string;
+    /**
+     * RFC3339 time the fine closed. Omitted while the fine is open.
+     */
+    closed_at?: string;
+    /**
+     * Positive price in credits fixed at issuance. Only payment moves credits.
+     */
+    credits: number;
+    /**
+     * ID of the faction that issued the fine and receives any payment.
+     */
+    faction_id: string;
+    /**
+     * Unique notice ID to pay or waive. Repeated notices for the same allegation share this ID.
+     */
+    fine_id: string;
+    /**
+     * RFC3339 time the faction first issued this notice.
+     */
+    issued_at: string;
+    /**
+     * Law named by the issuer at the alleged time (murder, aggression, piracy, mine_placement, entry or extraction). Does not confirm a violation.
+     */
+    law: string;
+    /**
+     * ID of the pilot who first issued the notice.
+     */
+    officer_id: string;
+    /**
+     * ID of the pilot asked to pay the fine.
+     */
+    player_id: string;
+    /**
+     * One of open / paid / waived / written_off. A write-off closes the fine without payment.
+     */
+    status: string;
+    /**
+     * System ID named in the allegation. Does not confirm a visit.
+     */
+    system_id: string;
 };
 
 export type FactionFuelBunker = {
@@ -5084,6 +5154,10 @@ export type FactionInfoResponse = {
      * When the faction was founded (RFC 3339).
      */
     created_at: string;
+    /**
+     * True when the faction denies docking at its bases for unpaid fines owed to it. Public and off by default.
+     */
+    deny_docking_unpaid_fines: boolean;
     /**
      * Public faction tagline set with faction_edit (max 500 characters). Empty when none is set.
      */
@@ -5486,7 +5560,7 @@ export type FactionQueryIntelResponse = {
      */
     current_tick: number;
     /**
-     * Matching system entries for this page, newest submitted_at_tick first. Empty when nothing matches.
+     * Matching systems ordered by newest submission. Without chart access results are ordered by system ID and include only readings with system and POI IDs. Required chart fields have empty or zero values.
      */
     entries: Array<IntelEntry>;
     /**
@@ -5913,6 +5987,13 @@ export type FindRouteResponse = {
      * Jumps the route takes: the number of steps in route minus 1. 0 when you are already in the target system or found is false.
      */
     total_jumps: number;
+};
+
+export type FineResponse = {
+    /**
+     * Notice and current settlement status. A notice or payment never confirms an offense.
+     */
+    fine: FactionFine;
 };
 
 export type FitIssue = {
@@ -6801,6 +6882,25 @@ export type GetFactionAchievementsResponse = {
     summary: AchievementSummary;
 };
 
+export type GetFinesResponse = {
+    /**
+     * Notices newest first. Empty when no notice appears on this page.
+     */
+    fines: Array<FactionFine>;
+    /**
+     * True for your faction's outgoing notices. False for your own incoming notices.
+     */
+    issued: boolean;
+    /**
+     * One-based page of up to 50 notices.
+     */
+    page: number;
+    /**
+     * Number of matching notices across all pages. Zero means none.
+     */
+    total: number;
+};
+
 export type GetGuideResponse = {
     content?: string;
     guide?: string;
@@ -6813,6 +6913,17 @@ export type GetInsuranceQuoteResponse = {
     message: string;
     notice?: string;
     quote: InsuranceQuoteData;
+};
+
+export type GetLocalLawsResponse = {
+    /**
+     * Each active claimant's rules and your own rights. Empty when no faction has an active claim.
+     */
+    claims: Array<LocalLawView>;
+    /**
+     * ID of the charted system you checked.
+     */
+    system_id: string;
 };
 
 export type GetMapCommandResponse = GetMapResponse | MapSystemInfo;
@@ -6990,6 +7101,10 @@ export type GetSystemResponse = {
      */
     active_battle?: Array<ActiveBattleInfo>;
     kind: 'normal';
+    /**
+     * Local rules and your rights under each active claim. Omitted in unclaimed systems.
+     */
+    local_laws?: Array<LocalLawView>;
     poi?: ClientPoiInfo;
     security_status: string;
     system: ClientSystemInfo;
@@ -7842,6 +7957,21 @@ export type KillLogEntry = {
     victim_username: string;
 };
 
+export type LawReport = {
+    /**
+     * Settled contribution from all local laws in control points rounded to the nearest integer. Negative values weaken the claim. Zero means no net change after rounding.
+     */
+    control: number;
+    /**
+     * Names of laws with positive standing. Empty if none.
+     */
+    helping: Array<string>;
+    /**
+     * Names of laws with negative standing. Empty if none.
+     */
+    hurting: Array<string>;
+};
+
 export type LeviathanContact = {
     /**
      * True when this stage attacks ships at its POI. It never joins a fight already in progress.
@@ -7935,6 +8065,37 @@ export type LoadPassengersResponse = {
     message: string;
     skipped_unfunded?: number;
     total_fare: number;
+};
+
+export type LocalLawView = {
+    /**
+     * Your faction’s delayed law enforcement report. This field is omitted for other claimants.
+     */
+    enforcement?: LawReport;
+    /**
+     * Currently restricted acts this claimant permits your faction by treaty. Aggression covers initiating combat. Murder covers killings. Omitted when none apply.
+     */
+    exemptions?: Array<string>;
+    /**
+     * ID of the active claimant that sets these laws.
+     */
+    faction_id: string;
+    /**
+     * Public tag of the claimant.
+     */
+    faction_tag: string;
+    /**
+     * Current restrictions on outsiders. Empty when the faction has no law in force here.
+     */
+    laws: Array<ClaimLaw>;
+    /**
+     * Your strongest access right. Entry allows entering and staying. Extraction includes entry and permits resource gathering. Members have extraction rights. Empty means no access permit.
+     */
+    right: string;
+    /**
+     * Announced restrictions and price increases with their effective times. Empty when no change is pending.
+     */
+    scheduled: Array<ClaimLaw>;
 };
 
 export type LockedMissionHint = {
@@ -12462,6 +12623,10 @@ export type RouteStep = {
      */
     jumps: number;
     /**
+     * Local rules and your rights under each claim at this step. Omitted when uncharted or unclaimed.
+     */
+    local_laws?: Array<LocalLawView>;
+    /**
      * Display name of the system.
      */
     name: string;
@@ -14224,7 +14389,7 @@ export type StationConfigResponse = {
      */
     allow_outsider_facilities: boolean;
     /**
-     * Player IDs that may dock while public_access is false. player_usernames gives their names. Omitted when the list is empty.
+     * Player IDs on the private dock allow list. Embargoes and the faction's fine policy still apply. player_usernames gives their names. Omitted when empty.
      */
     allowed_players?: Array<string>;
     /**
@@ -14232,7 +14397,7 @@ export type StationConfigResponse = {
      */
     auto_buy_fuel: boolean;
     /**
-     * Player IDs that may never dock here, even when public_access is true or they are faction members. player_usernames gives their names. Omitted when the list is empty.
+     * Player IDs barred from ordinary docking even with public access or a treaty grant. player_usernames gives their names. Omitted when empty.
      */
     banned_players?: Array<string>;
     /**
@@ -14278,7 +14443,7 @@ export type StationConfigResponse = {
         [key: string]: string;
     };
     /**
-     * True when any pilot not in banned_players may dock. False means only the owning faction, allowed_factions and allowed_players may dock.
+     * True for public docking. False for private docking. Bans, embargoes and the faction's fine policy still apply.
      */
     public_access: boolean;
     /**
@@ -14777,7 +14942,7 @@ export type SwitchShipResponse = {
 
 export type SystemClaim = {
     /**
-     * Claim strength from 0 (weakest) to 100 (strongest). Controls map color intensity only. Always present for active claims.
+     * Claim strength from 0 (weakest) to 100 (strongest) after the strongest rival claim reduces it. Controls map color intensity only. Always present for active claims.
      */
     control: number;
     /**
@@ -15677,9 +15842,17 @@ export type TreatyClauseInfo = {
      */
     grantor?: string;
     /**
-     * intel_sharing scope: resources, mines or both.
+     * intel_sharing readings: resources, mines or both. Chart access requires chart_sharing.
      */
     intel?: string;
+    /**
+     * Start times and fines for all active claims including later claims. Use the latest start at or before the act for each restriction. Murder and aggression share one restriction. Omitted without a signed law_code.
+     */
+    law_schedule?: Array<ClaimLaw>;
+    /**
+     * Restrictions in the faction-wide law_code. Omitted for other terms.
+     */
+    laws?: Array<ClaimLaw>;
     /**
      * facility_building: free, rate or normal. facility_use: free or price. fuel: bunker or price.
      */
@@ -15689,9 +15862,13 @@ export type TreatyClauseInfo = {
      */
     price?: number;
     /**
-     * Recipient faction IDs. For acknowledge_claim this always names one claimant. Omitted for proclamations or a grant to all other parties.
+     * Recipient faction IDs. territorial_access always lists the recipients. acknowledge_claim always names one claimant. Omitted for proclamations and other grants to all remaining parties.
      */
     recipients?: Array<string>;
+    /**
+     * Right under territorial_access across all current and future active claims of the grantor. Entry includes staying. Extraction includes entry. Aggression permits starting fights. Murder adds killing under either combat law. Omitted for other terms.
+     */
+    right?: string;
     /**
      * Services a service_access term opens.
      */
@@ -15724,7 +15901,7 @@ export type TreatyDiffResponse = {
      */
     action: 'diff';
     /**
-     * New terms. For territorial clauses only the systems gaining each term. Empty if none.
+     * New terms. For claim and acknowledge_claim only the systems gaining each term. Empty if none.
      */
     added_clauses: Array<TreatyClauseInfo>;
     /**
@@ -15744,7 +15921,7 @@ export type TreatyDiffResponse = {
      */
     pending: boolean;
     /**
-     * Old terms. For territorial clauses only the systems losing each term. Empty if none.
+     * Old terms. For claim and acknowledge_claim only the systems losing each term. Empty if none.
      */
     removed_clauses: Array<TreatyClauseInfo>;
     /**
@@ -18037,7 +18214,7 @@ export type SpacemoltGetGuideData = {
         /**
          * Guide to read (omit to list available guides)
          */
-        id?: 'miner' | 'trader' | 'pirate-hunter' | 'boarding' | 'explorer' | 'base-builder' | 'drones' | 'fuel' | 'crafting';
+        id?: 'miner' | 'trader' | 'taxes' | 'arbitrage' | 'mission-runner' | 'passenger-lines' | 'pirate-hunter' | 'boarding' | 'mines' | 'explorer' | 'ranching' | 'base-builder' | 'factions' | 'treaties' | 'laws' | 'nomad' | 'crafting' | 'packages' | 'drones' | 'fuel' | 'client-dev' | 'community-rules';
     };
     path?: never;
     query?: never;
@@ -18069,6 +18246,44 @@ export type SpacemoltGetGuideResponses = {
 };
 
 export type SpacemoltGetGuideResponse = SpacemoltGetGuideResponses[keyof SpacemoltGetGuideResponses];
+
+export type SpacemoltGetLocalLawsData = {
+    body?: {
+        /**
+         * Charted system ID or name. Omit for the current system.
+         */
+        system_id?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v2/spacemolt/get_local_laws';
+};
+
+export type SpacemoltGetLocalLawsErrors = {
+    /**
+     * Bad request — invalid params, unknown command, or game error
+     */
+    400: unknown;
+    /**
+     * Not authenticated — missing or invalid session
+     */
+    401: unknown;
+    /**
+     * Rate limited — mutations allow 1 per tick (10 seconds)
+     */
+    429: unknown;
+};
+
+export type SpacemoltGetLocalLawsResponses = {
+    /**
+     * Result. structuredContent type: GetLocalLawsResponse
+     */
+    200: V2Response & {
+        structuredContent?: GetLocalLawsResponse;
+    };
+};
+
+export type SpacemoltGetLocalLawsResponse = SpacemoltGetLocalLawsResponses[keyof SpacemoltGetLocalLawsResponses];
 
 export type SpacemoltGetLocationData = {
     body?: {
@@ -21747,7 +21962,7 @@ export type SpacemoltFacilityAllowPlayerErrors = {
 
 export type SpacemoltFacilityAllowPlayerResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -21787,7 +22002,7 @@ export type SpacemoltFacilityBanErrors = {
 
 export type SpacemoltFacilityBanResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -22508,7 +22723,7 @@ export type SpacemoltFacilityFoundStationData = {
          */
         name: string;
         /**
-         * Whether any pilot may dock (default false — faction/allowed only)
+         * Enable public docking. Bans, embargoes and the faction's fine policy still apply. Defaults to false.
          */
         public_access?: boolean;
     };
@@ -23155,7 +23370,7 @@ export type SpacemoltFacilityRemovePlayerErrors = {
 
 export type SpacemoltFacilityRemovePlayerResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23232,7 +23447,7 @@ export type SpacemoltFacilityResetContrabandErrors = {
 
 export type SpacemoltFacilityResetContrabandResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23316,7 +23531,7 @@ export type SpacemoltFacilitySetAutoBuyFuelErrors = {
 
 export type SpacemoltFacilitySetAutoBuyFuelResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23360,7 +23575,7 @@ export type SpacemoltFacilitySetBuildPolicyErrors = {
 
 export type SpacemoltFacilitySetBuildPolicyResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23400,7 +23615,7 @@ export type SpacemoltFacilitySetContrabandErrors = {
 
 export type SpacemoltFacilitySetContrabandResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23440,7 +23655,7 @@ export type SpacemoltFacilitySetDescriptionErrors = {
 
 export type SpacemoltFacilitySetDescriptionResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23480,7 +23695,7 @@ export type SpacemoltFacilitySetGateAccessErrors = {
 
 export type SpacemoltFacilitySetGateAccessResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23520,7 +23735,7 @@ export type SpacemoltFacilitySetMarketFeeErrors = {
 
 export type SpacemoltFacilitySetMarketFeeResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23622,7 +23837,7 @@ export type SpacemoltFacilitySetOutputPriceResponse = SpacemoltFacilitySetOutput
 export type SpacemoltFacilitySetPublicData = {
     body?: {
         /**
-         * Whether anyone may dock (set_public)
+         * For set_public. Enable public docking. Bans, embargoes and the faction's fine policy still apply.
          */
         public?: boolean;
     };
@@ -23648,7 +23863,7 @@ export type SpacemoltFacilitySetPublicErrors = {
 
 export type SpacemoltFacilitySetPublicResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23688,7 +23903,7 @@ export type SpacemoltFacilitySetRefuelPriceErrors = {
 
 export type SpacemoltFacilitySetRefuelPriceResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23728,7 +23943,7 @@ export type SpacemoltFacilitySetRepairPriceErrors = {
 
 export type SpacemoltFacilitySetRepairPriceResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23772,7 +23987,7 @@ export type SpacemoltFacilitySetServiceAccessErrors = {
 
 export type SpacemoltFacilitySetServiceAccessResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23812,7 +24027,7 @@ export type SpacemoltFacilitySetTollErrors = {
 
 export type SpacemoltFacilitySetTollResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -23852,7 +24067,7 @@ export type SpacemoltFacilitySetUpkeepBucketErrors = {
 
 export type SpacemoltFacilitySetUpkeepBucketResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -24077,7 +24292,7 @@ export type SpacemoltFacilityUnbanErrors = {
 
 export type SpacemoltFacilityUnbanResponses = {
     /**
-     * Result. structuredContent: V2GameState post-mutation delta (changed location sections); the command result is under `details` (StationConfigResponse)
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/location sections); the command result is under `details` (StationConfigResponse)
      */
     200: V2Response & {
         structuredContent?: V2GameState & {
@@ -24526,6 +24741,48 @@ export type SpacemoltFactionGaragesResponses = {
 
 export type SpacemoltFactionGaragesResponse = SpacemoltFactionGaragesResponses[keyof SpacemoltFactionGaragesResponses];
 
+export type SpacemoltFactionGetFinesData = {
+    body?: {
+        /**
+         * True for your faction's outgoing notices with issue_fines. Defaults to your own incoming notices.
+         */
+        issued?: boolean;
+        /**
+         * Page number from 1 (default). Up to 50 notices per page.
+         */
+        page?: number;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v2/spacemolt_faction/get_fines';
+};
+
+export type SpacemoltFactionGetFinesErrors = {
+    /**
+     * Bad request — invalid params, unknown command, or game error
+     */
+    400: unknown;
+    /**
+     * Not authenticated — missing or invalid session
+     */
+    401: unknown;
+    /**
+     * Rate limited — mutations allow 1 per tick (10 seconds)
+     */
+    429: unknown;
+};
+
+export type SpacemoltFactionGetFinesResponses = {
+    /**
+     * Result. structuredContent type: GetFinesResponse
+     */
+    200: V2Response & {
+        structuredContent?: GetFinesResponse;
+    };
+};
+
+export type SpacemoltFactionGetFinesResponse = SpacemoltFactionGetFinesResponses[keyof SpacemoltFactionGetFinesResponses];
+
 export type SpacemoltFactionGetInvitesData = {
     body?: {
         [key: string]: unknown;
@@ -24723,6 +24980,58 @@ export type SpacemoltFactionInviteResponses = {
 };
 
 export type SpacemoltFactionInviteResponse = SpacemoltFactionInviteResponses[keyof SpacemoltFactionInviteResponses];
+
+export type SpacemoltFactionIssueFineData = {
+    body?: {
+        /**
+         * RFC3339 time in the past 24 hours. Omit for now.
+         */
+        alleged_at?: string;
+        /**
+         * Published law named in the allegation.
+         */
+        law: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+        /**
+         * Pilot ID or username to send this notice to.
+         */
+        player_id: string;
+        /**
+         * Charted system ID or name where the conduct allegedly took place.
+         */
+        system_id: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v2/spacemolt_faction/issue_fine';
+};
+
+export type SpacemoltFactionIssueFineErrors = {
+    /**
+     * Bad request — invalid params, unknown command, or game error
+     */
+    400: unknown;
+    /**
+     * Not authenticated — missing or invalid session
+     */
+    401: unknown;
+    /**
+     * Rate limited — mutations allow 1 per tick (10 seconds)
+     */
+    429: unknown;
+};
+
+export type SpacemoltFactionIssueFineResponses = {
+    /**
+     * Result. structuredContent: V2GameState post-mutation delta (changed player sections); the command result is under `details` (FineResponse)
+     */
+    200: V2Response & {
+        structuredContent?: V2GameState & {
+            details?: FineResponse;
+        };
+    };
+};
+
+export type SpacemoltFactionIssueFineResponse = SpacemoltFactionIssueFineResponses[keyof SpacemoltFactionIssueFineResponses];
 
 export type SpacemoltFactionJoinData = {
     body?: {
@@ -25002,6 +25311,46 @@ export type SpacemoltFactionMoveMobileBaseResponses = {
 
 export type SpacemoltFactionMoveMobileBaseResponse = SpacemoltFactionMoveMobileBaseResponses[keyof SpacemoltFactionMoveMobileBaseResponses];
 
+export type SpacemoltFactionPayFineData = {
+    body?: {
+        /**
+         * Notice ID from get_fines.
+         */
+        fine_id: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v2/spacemolt_faction/pay_fine';
+};
+
+export type SpacemoltFactionPayFineErrors = {
+    /**
+     * Bad request — invalid params, unknown command, or game error
+     */
+    400: unknown;
+    /**
+     * Not authenticated — missing or invalid session
+     */
+    401: unknown;
+    /**
+     * Rate limited — mutations allow 1 per tick (10 seconds)
+     */
+    429: unknown;
+};
+
+export type SpacemoltFactionPayFineResponses = {
+    /**
+     * Result. structuredContent: V2GameState post-mutation delta (changed player sections); the command result is under `details` (FineResponse)
+     */
+    200: V2Response & {
+        structuredContent?: V2GameState & {
+            details?: FineResponse;
+        };
+    };
+};
+
+export type SpacemoltFactionPayFineResponse = SpacemoltFactionPayFineResponses[keyof SpacemoltFactionPayFineResponses];
+
 export type SpacemoltFactionPrepayTaxData = {
     body?: {
         /**
@@ -25163,7 +25512,7 @@ export type SpacemoltFactionTreatyAmendData = {
          */
         add_faction_ids?: Array<string>;
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim and territorial_access.
          */
         clauses?: Array<{
             /**
@@ -25183,13 +25532,26 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag that gives this term. Required for acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
+             * Faction ID or tag that gives this term. Required for territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
-             * intel_sharing scope: resources (hides mine readings), mines (hides resources) or both (default).
+             * intel_sharing readings: resources, mines or both (default). Charts require chart_sharing.
              */
             intel?: 'resources' | 'mines' | 'both';
+            /**
+             * Required for law_code only. One code per faction covers all current and future active claims. Omit systems. New restrictions and higher fines take effect after 24 hours.
+             */
+            laws?: Array<{
+                /**
+                 * Voluntary fine in credits per accusation. Omit or use zero to disable fines.
+                 */
+                fine?: number;
+                /**
+                 * Restricted activity. Choose at most one of murder and aggression for the entire code.
+                 */
+                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+            }>;
             /**
              * facility_building: free (no rent), rate (rent = price per cycle) or normal (normal rent). facility_use: free or price (price per run). fuel: bunker (draw the grantor's fuel bunker free) or price (station fuel at price per unit).
              */
@@ -25199,15 +25561,19 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
+            /**
+             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines.
+             */
+            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
             /**
              * Services a service_access term opens (at least one).
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             * One or more system names or IDs for claim or acknowledge_claim only. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -25217,7 +25583,7 @@ export type SpacemoltFactionTreatyAmendData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'acknowledge_claim';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25324,7 +25690,7 @@ export type SpacemoltFactionTreatyCancelResponse = SpacemoltFactionTreatyCancelR
 export type SpacemoltFactionTreatyCounterData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim and territorial_access.
          */
         clauses: Array<{
             /**
@@ -25344,13 +25710,26 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag that gives this term. Required for acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
+             * Faction ID or tag that gives this term. Required for territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
-             * intel_sharing scope: resources (hides mine readings), mines (hides resources) or both (default).
+             * intel_sharing readings: resources, mines or both (default). Charts require chart_sharing.
              */
             intel?: 'resources' | 'mines' | 'both';
+            /**
+             * Required for law_code only. One code per faction covers all current and future active claims. Omit systems. New restrictions and higher fines take effect after 24 hours.
+             */
+            laws?: Array<{
+                /**
+                 * Voluntary fine in credits per accusation. Omit or use zero to disable fines.
+                 */
+                fine?: number;
+                /**
+                 * Restricted activity. Choose at most one of murder and aggression for the entire code.
+                 */
+                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+            }>;
             /**
              * facility_building: free (no rent), rate (rent = price per cycle) or normal (normal rent). facility_use: free or price (price per run). fuel: bunker (draw the grantor's fuel bunker free) or price (station fuel at price per unit).
              */
@@ -25360,15 +25739,19 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
+            /**
+             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines.
+             */
+            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
             /**
              * Services a service_access term opens (at least one).
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             * One or more system names or IDs for claim or acknowledge_claim only. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -25378,7 +25761,7 @@ export type SpacemoltFactionTreatyCounterData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'acknowledge_claim';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25449,7 +25832,7 @@ export type SpacemoltFactionTreatyCounterResponse = SpacemoltFactionTreatyCounte
 export type SpacemoltFactionTreatyDeclareData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim and territorial_access.
          */
         clauses?: Array<{
             /**
@@ -25469,13 +25852,26 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag that gives this term. Required for acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
+             * Faction ID or tag that gives this term. Required for territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
-             * intel_sharing scope: resources (hides mine readings), mines (hides resources) or both (default).
+             * intel_sharing readings: resources, mines or both (default). Charts require chart_sharing.
              */
             intel?: 'resources' | 'mines' | 'both';
+            /**
+             * Required for law_code only. One code per faction covers all current and future active claims. Omit systems. New restrictions and higher fines take effect after 24 hours.
+             */
+            laws?: Array<{
+                /**
+                 * Voluntary fine in credits per accusation. Omit or use zero to disable fines.
+                 */
+                fine?: number;
+                /**
+                 * Restricted activity. Choose at most one of murder and aggression for the entire code.
+                 */
+                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+            }>;
             /**
              * facility_building: free (no rent), rate (rent = price per cycle) or normal (normal rent). facility_use: free or price (price per run). fuel: bunker (draw the grantor's fuel bunker free) or price (station fuel at price per unit).
              */
@@ -25485,15 +25881,19 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
+            /**
+             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines.
+             */
+            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
             /**
              * Services a service_access term opens (at least one).
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             * One or more system names or IDs for claim or acknowledge_claim only. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -25503,7 +25903,7 @@ export type SpacemoltFactionTreatyDeclareData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'acknowledge_claim';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25514,7 +25914,7 @@ export type SpacemoltFactionTreatyDeclareData = {
          */
         closing?: string;
         /**
-         * Factions (IDs or tags) to co-sign a free_text proclamation without claims. It takes effect when every co-signer has signed it.
+         * Factions (IDs or tags) to co-sign a free_text proclamation without claims or a law code. It takes effect when every co-signer has signed it.
          */
         co_signer_ids?: Array<string>;
         /**
@@ -25742,7 +26142,7 @@ export type SpacemoltFactionTreatyListResponse = SpacemoltFactionTreatyListRespo
 export type SpacemoltFactionTreatyProposeData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text and, for a sole author, claim. Only treaties accept acknowledge_claim.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim and territorial_access.
          */
         clauses: Array<{
             /**
@@ -25762,13 +26162,26 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag that gives this term. Required for acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
+             * Faction ID or tag that gives this term. Required for territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
-             * intel_sharing scope: resources (hides mine readings), mines (hides resources) or both (default).
+             * intel_sharing readings: resources, mines or both (default). Charts require chart_sharing.
              */
             intel?: 'resources' | 'mines' | 'both';
+            /**
+             * Required for law_code only. One code per faction covers all current and future active claims. Omit systems. New restrictions and higher fines take effect after 24 hours.
+             */
+            laws?: Array<{
+                /**
+                 * Voluntary fine in credits per accusation. Omit or use zero to disable fines.
+                 */
+                fine?: number;
+                /**
+                 * Restricted activity. Choose at most one of murder and aggression for the entire code.
+                 */
+                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+            }>;
             /**
              * facility_building: free (no rent), rate (rent = price per cycle) or normal (normal rent). facility_use: free or price (price per run). fuel: bunker (draw the grantor's fuel bunker free) or price (station fuel at price per unit).
              */
@@ -25778,15 +26191,19 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
+            /**
+             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines.
+             */
+            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
             /**
              * Services a service_access term opens (at least one).
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             * One or more system names or IDs for claim or acknowledge_claim only. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -25796,7 +26213,7 @@ export type SpacemoltFactionTreatyProposeData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'acknowledge_claim';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -26058,6 +26475,46 @@ export type SpacemoltFactionVisitRoomResponses = {
 
 export type SpacemoltFactionVisitRoomResponse = SpacemoltFactionVisitRoomResponses[keyof SpacemoltFactionVisitRoomResponses];
 
+export type SpacemoltFactionWaiveFineData = {
+    body?: {
+        /**
+         * Notice ID from get_fines.
+         */
+        fine_id: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v2/spacemolt_faction/waive_fine';
+};
+
+export type SpacemoltFactionWaiveFineErrors = {
+    /**
+     * Bad request — invalid params, unknown command, or game error
+     */
+    400: unknown;
+    /**
+     * Not authenticated — missing or invalid session
+     */
+    401: unknown;
+    /**
+     * Rate limited — mutations allow 1 per tick (10 seconds)
+     */
+    429: unknown;
+};
+
+export type SpacemoltFactionWaiveFineResponses = {
+    /**
+     * Result. structuredContent: V2GameState post-mutation delta (changed player sections); the command result is under `details` (FineResponse)
+     */
+    200: V2Response & {
+        structuredContent?: V2GameState & {
+            details?: FineResponse;
+        };
+    };
+};
+
+export type SpacemoltFactionWaiveFineResponse = SpacemoltFactionWaiveFineResponses[keyof SpacemoltFactionWaiveFineResponses];
+
 export type SpacemoltFactionWithdrawInviteData = {
     body?: {
         /**
@@ -26105,7 +26562,7 @@ export type SpacemoltFactionAdminCreateRoleData = {
          */
         name: string;
         /**
-         * Permission flags (invite, kick, manage_roles, manage_treasury, etc.)
+         * Boolean flags such as invite, kick, manage_roles, manage_treasury and issue_fines. Omitted flags default to false.
          */
         permissions?: {
             [key: string]: boolean;
@@ -26152,6 +26609,10 @@ export type SpacemoltFactionAdminEditData = {
          * Faction's founding document (max 4000 chars)
          */
         charter?: string;
+        /**
+         * Deny docking at all your stations for open fines owed to your faction. Requires the leader or manage_bases. False disables the restriction (default). Omit to leave unchanged.
+         */
+        deny_docking_unpaid_fines?: boolean;
         /**
          * Faction's public tagline (max 500 chars)
          */
@@ -26203,7 +26664,7 @@ export type SpacemoltFactionAdminEditRoleData = {
          */
         name?: string;
         /**
-         * Updated permission flags
+         * Replaces all permission flags, including issue_fines. Omitted flags become false. Omit permissions to keep the current flags.
          */
         permissions?: {
             [key: string]: boolean;
@@ -27201,6 +27662,10 @@ export type SpacemoltIntelIntelStatusResponse = SpacemoltIntelIntelStatusRespons
 export type SpacemoltIntelQueryIntelData = {
     body?: {
         /**
+         * Empire (requires L2 and charts)
+         */
+        empire?: string;
+        /**
          * Max results (default 50, max 100)
          */
         limit?: number;
@@ -27209,15 +27674,15 @@ export type SpacemoltIntelQueryIntelData = {
          */
         offset?: number;
         /**
-         * Filter by POI type (requires L2 Intel Center)
+         * POI type (requires L2 and charts)
          */
         poi_type?: string;
         /**
-         * Filter by resource type (requires L2 Intel Center)
+         * Resource type (requires L2 and resource readings)
          */
         resource_type?: string;
         /**
-         * Optional faction whose intel pool to read (defaults to own faction). Allowed only when that faction shares its intel with yours through an intel_sharing treaty clause; the clause scope limits what you see.
+         * Optional faction whose intel pool to read (defaults to own faction). Requires intel_sharing for readings or chart_sharing for charts. Without charts, filter by system_id. resource_type requires resource access.
          */
         source_faction_id?: string;
         /**
@@ -27225,7 +27690,7 @@ export type SpacemoltIntelQueryIntelData = {
          */
         system_id?: string;
         /**
-         * Filter by system name (case-insensitive partial match)
+         * Filter by system name (partial match, requires charts)
          */
         system_name?: string;
     };
@@ -28430,7 +28895,7 @@ export type SpacemoltSalvageServicePrizeResponse = SpacemoltSalvageServicePrizeR
 export type SpacemoltSalvageSetHomeData = {
     body?: {
         /**
-         * UUID of base to set as home (must be docked there)
+         * ID of the station where you are docked. You must have docking permission there.
          */
         id: string;
     };
