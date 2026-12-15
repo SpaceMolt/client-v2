@@ -953,7 +953,7 @@ export type AttackNpcResponse = {
      */
     target_type: string;
     /**
-     * Set when the target is branded ranch livestock: names the owning faction and ranch. The kill is legal, but the owners are told who killed it and it gives no hunt mission credit. Omitted for every other target.
+     * Set when the target is branded ranch livestock: names the owning faction and ranch. Local laws can restrict hunting. The owners are told who killed it and it gives no hunt mission credit. Omitted for every other target.
      */
     warning?: string;
 };
@@ -1136,7 +1136,7 @@ export type Base = {
 
 export type BaseCostResponse = {
     /**
-     * True when your current location passes these checks: you are in a faction, undocked at a point of interest in a system with no empire and zero police, the POI and the system host no station, and a Station Core is in your cargo. It does not check the ManageBases permission, the fee, the station cap or the POI type; build_base checks those.
+     * True when your current location passes these checks: you are in a faction, undocked at a point of interest outside empire territory and empire patrol coverage, the POI and the system host no station, and a Station Core is in your cargo. It does not check the ManageBases permission, the fee, the station cap or the POI type; build_base checks those.
      */
     eligible_here: boolean;
     /**
@@ -2636,6 +2636,18 @@ export type ClaimInsuranceResponse = {
 
 export type ClaimLaw = {
     /**
+     * True for a ban on hunting all ordinary wild species. Excludes branded animals, pirate pets and leviathans. Omitted otherwise.
+     */
+    all_wild?: boolean;
+    /**
+     * Ranch owner faction IDs covered by a livestock license. Omitted for other licenses and for laws which protect all brands.
+     */
+    brands?: Array<string>;
+    /**
+     * Item or spare module type IDs under a contraband ban or license. Includes sealed goods and loaded ammunition. Omitted when none.
+     */
+    cargo?: Array<string>;
+    /**
      * UTC start time of this restriction and price. Future times give notice. Omitted from terms without an assigned effective date.
      */
     effective_at?: string;
@@ -2644,7 +2656,19 @@ export type ClaimLaw = {
      */
     fine?: number;
     /**
-     * Restriction on outsiders. One of murder, aggression, piracy, mine_placement, entry or extraction. Aggression includes murder and replaces it.
+     * Installed module type IDs under a contraband ban or license. Includes empty and inactive modules. Omitted when none.
+     */
+    fitted?: Array<string>;
+    /**
+     * Maximum fitted guns across ships completing one jump. Only the leader or solo pilot needs fleet_passage clearance above the limit. Zero allows unarmed passage. Omit for other laws and permits.
+     */
+    max_guns?: number;
+    /**
+     * Wild species IDs under a hunting ban or license. Omitted for all_wild and other laws.
+     */
+    species?: Array<string>;
+    /**
+     * Restriction or license. One of murder, aggression, piracy, mine_placement, entry, extraction, contraband, hunting, livestock or fleet_passage. Aggression includes murder and replaces it.
      */
     type: string;
 };
@@ -2761,7 +2785,13 @@ export type ClientSystemInfo = {
     is_stronghold: boolean;
     name: string;
     pois: Array<ClientPoiInfo>;
+    /**
+     * Empire patrol coverage from 0 (none) to 100 (maximum). Faction laws can apply even without empire patrols.
+     */
     police_level: number;
+    /**
+     * Empire security band. Check faction claims and local laws separately.
+     */
     security_status?: string;
 };
 
@@ -3352,11 +3382,15 @@ export type CreatureInfo = {
      */
     brand_ranch?: string;
     /**
-     * True when this animal is branded livestock of a player faction's wildlife ranch. Killing it is legal. It draws down the owners' herd, the owners are told who killed it, and it gives no hunt mission credit. Its name also starts with the owner's [TAG]. Omitted for wild animals.
+     * True when this animal is branded livestock of a player faction's wildlife ranch. Local laws can restrict hunting. A kill draws down the owners' herd, the owners are told who killed it, and it gives no hunt mission credit. Its name also starts with the owner's [TAG]. Omitted for wild animals.
      */
     branded?: boolean;
     creature_id: string;
     hull: number;
+    /**
+     * Claimants and laws that restrict your hunt of this animal as [TAG] hunting or [TAG] livestock after licenses. Defense against an attacking animal remains legal. Omitted when none apply.
+     */
+    hunt_restrictions?: Array<string>;
     in_combat: boolean;
     max_hull: number;
     name: string;
@@ -5049,7 +5083,7 @@ export type FactionFine = {
      */
     issued_at: string;
     /**
-     * Law named by the issuer at the alleged time (murder, aggression, piracy, mine_placement, entry or extraction). Does not confirm a violation.
+     * Law named by the issuer at the alleged time (murder, aggression, piracy, mine_placement, entry, extraction, contraband, hunting, livestock or fleet_passage). Does not confirm a violation.
      */
     law: string;
     /**
@@ -5246,6 +5280,10 @@ export type FactionInfoResponse = {
      * Faction primary color as a hex string such as #FF0000. Starts as the founder's color; set with faction_edit.
      */
     primary_color: string;
+    /**
+     * Faction-wide circuit board demand and effects of shortages. Omitted for non-members.
+     */
+    recruitment_upkeep?: RecruitmentUpkeepStatus;
     /**
      * Faction roles with their permissions, highest priority first. Members only: omitted for non-members.
      */
@@ -6921,6 +6959,10 @@ export type GetLocalLawsResponse = {
      */
     claims: Array<LocalLawView>;
     /**
+     * Opaque version of this system's active claimants, proclamations, current and scheduled laws and your rights. Compare per system. Ignores control and enforcement reports. The value none means unclaimed.
+     */
+    local_laws_etag?: string;
+    /**
      * ID of the charted system you checked.
      */
     system_id: string;
@@ -7105,6 +7147,10 @@ export type GetSystemResponse = {
      * Local rules and your rights under each active claim. Omitted in unclaimed systems.
      */
     local_laws?: Array<LocalLawView>;
+    /**
+     * Opaque version of this system's active claimants, proclamations, current and scheduled laws and your rights. Compare per system. Ignores control and enforcement reports. The value none means unclaimed.
+     */
+    local_laws_etag?: string;
     poi?: ClientPoiInfo;
     security_status: string;
     system: ClientSystemInfo;
@@ -7912,6 +7958,10 @@ export type JumpResponse = {
      */
     auto_undocked?: boolean;
     /**
+     * Active claims on the destination and their public proclamation IDs. Omitted in unclaimed systems.
+     */
+    claims?: Array<SystemClaim>;
+    /**
      * Exploration skill XP for your first visit to this system: 5. Omitted on a revisit.
      */
     exploration_xp?: number;
@@ -7919,6 +7969,14 @@ export type JumpResponse = {
      * Display name of the system you left.
      */
     from_system: string;
+    /**
+     * Each claimant's current and scheduled laws and your own treaty rights on arrival. Omitted in unclaimed systems.
+     */
+    local_laws?: Array<LocalLawView>;
+    /**
+     * Opaque version of this system's active claimants, proclamations, current and scheduled laws and your rights. Compare per system. Ignores control and enforcement reports. The value none means unclaimed.
+     */
+    local_laws_etag?: string;
     /**
      * Mines at the arrival POI that your ship can see, grouped by type, as get_poi lists them. Omitted when you see none.
      */
@@ -8073,7 +8131,7 @@ export type LocalLawView = {
      */
     enforcement?: LawReport;
     /**
-     * Currently restricted acts this claimant permits your faction by treaty. Aggression covers initiating combat. Murder covers killings. Omitted when none apply.
+     * Currently restricted acts this claimant permits your faction by treaty. Aggression covers initiating combat. Murder covers killings. fleet_passage waives the fleet gun limit only. Omitted when none apply.
      */
     exemptions?: Array<string>;
     /**
@@ -8088,6 +8146,10 @@ export type LocalLawView = {
      * Current restrictions on outsiders. Empty when the faction has no law in force here.
      */
     laws: Array<ClaimLaw>;
+    /**
+     * Your faction's current treaty permissions for named goods, equipment, wild species or ranch brands. Combine grants of the same type. Omitted when none apply.
+     */
+    licenses?: Array<ClaimLaw>;
     /**
      * Your strongest access right. Entry allows entering and staying. Extraction includes entry and permits resource gathering. Members have extraction rights. Empty means no access permit.
      */
@@ -8271,7 +8333,7 @@ export type MapDataSystem = {
     name: string;
     online: number;
     /**
-     * Police presence from 0 (none) to 100 (maximum) in this system.
+     * Empire patrol coverage from 0 (none) to 100 (maximum). Faction laws can apply even without empire patrols.
      */
     police_level: number;
     x: number;
@@ -9854,7 +9916,7 @@ export type NotificationFactionTreaty = {
      */
     declaration_type?: string;
     /**
-     * What happened: proposed, countered, signed_by (one party signed; others still must), signed (every party signed; in force), declined, withdrawn, canceled, expired, ended, declared, revoked, amendment_proposed, amendment_countered, amendment_declined, amendment_withdrawn, amended, payment_missed, auto_signed, treaty_invited (your faction is invited to join a treaty or co-sign a proclamation), party_left, party_dropped (a counter removed your faction from a proposal), joined_war (sent to the enemy when a faction joins a war against it by war pact) or war_pact_conflict (a faction holds war pacts from both sides of a war, so it fights for neither; treaty_id is the war's declaration).
+     * What happened: proposed, countered, signed_by (one party signed; others still must), signed (in force among signatories), declined, withdrawn, canceled, expired, ended, declared, revoked, amendment_proposed, amendment_countered, amendment_declined, amendment_withdrawn, amended (includes a faction joining a compact), payment_missed, auto_signed, treaty_invited (your faction is invited to join a treaty or co-sign a proclamation), party_left, party_dropped (a counter removed a faction or a compact invitation closed), joined_war (sent to the enemy when a faction joins a war against it by war pact) or war_pact_conflict (a faction holds war pacts from both sides of a war, so it fights for neither; treaty_id is the war's declaration).
      */
     event: string;
     /**
@@ -10157,7 +10219,7 @@ export type NotificationObservationUpdate = {
 };
 
 /**
- * Fleet movement ok notifications identify their event in action. Other ok payloads may omit action. Fleet followers receive fleet_dock (base name and base_id), fleet_undock, fleet_travel (destination POI ID, destination_name and arrival_tick), or fleet_jump (destination system ID, destination_name and arrival_tick; a Pathfinder fleet_jump carries bearing instead of arrival_tick), and fleet_pathfinder_redirect (bearing) when the leader re-plots a Pathfinder drift, without request_id. fleet_dock is not a command or a separate message type; DockResponse describes the leader's dock command, not this push. On WebSocket, a successful dock command gets an ok with action dock and its request_id, carrying the DockResponse fields (passenger_arrivals when passengers debark), before any action_result. Arrivals use ok too when the WebSocket does not take state deltas: action arrived carries the TravelResponse fields (poi is the POI name there; poi_id, online_players, unknown_signature, xp_gained) and action jumped carries the JumpResponse fields (system, system_id, from_system, navigation_xp, exploration_xp, piloting_xp; poi is the POI ID there), both with the request_id of the travel or jump. action pathfinder_arrival carries the JumpResponse fields with no request_id, on every transport, when a Pathfinder drift reaches a system; the bearing jump already returned its PathfinderJumpResponse. Other actions and command-specific fields may occur. Inspect action and tolerate unknown actions. Delta-capable WebSocket followers also receive action_result with command travel or jump at arrival.
+ * Fleet movement ok notifications identify their event in action. Other ok payloads may omit action. Fleet followers receive fleet_dock (base name and base_id), fleet_undock, fleet_travel (destination POI ID, destination_name and arrival_tick), or fleet_jump (destination system ID, destination_name and arrival_tick; a Pathfinder fleet_jump carries bearing instead of arrival_tick), and fleet_pathfinder_redirect (bearing) when the leader re-plots a Pathfinder drift, without request_id. fleet_dock is not a command or a separate message type; DockResponse describes the leader's dock command, not this push. On WebSocket, a successful dock command gets an ok with action dock and its request_id, carrying the DockResponse fields (passenger_arrivals when passengers debark), before any action_result. Arrivals use ok too when the WebSocket does not take state deltas: action arrived carries the TravelResponse fields (poi is the POI name there; poi_id, online_players, unknown_signature, xp_gained) and action jumped carries the JumpResponse fields (system, system_id, from_system, navigation_xp, exploration_xp, piloting_xp, claims, local_laws, local_laws_etag; poi is the POI ID there), both with the request_id of the travel or jump. action pathfinder_arrival carries the JumpResponse fields with no request_id, on every transport, when a Pathfinder drift reaches a system; the bearing jump already returned its PathfinderJumpResponse. Other actions and command-specific fields may occur. Inspect action and tolerate unknown actions. Delta-capable WebSocket followers also receive action_result with command travel or jump at arrival.
  */
 export type NotificationOk = {
     /**
@@ -10185,6 +10247,10 @@ export type NotificationOk = {
      */
     bearing?: number;
     /**
+     * Active claims on the destination and their public proclamation IDs. Omitted in unclaimed systems.
+     */
+    claims?: Array<SystemClaim>;
+    /**
      * Destination POI ID for fleet_travel or system ID for fleet_jump; omitted for fleet_dock and fleet_undock.
      */
     destination?: string;
@@ -10204,6 +10270,14 @@ export type NotificationOk = {
      * Ship fuel left after the jump cost is paid. Sent only on the jump departure push.
      */
     fuel?: number;
+    /**
+     * Each claimant's current and scheduled laws and your own treaty rights on arrival. Omitted in unclaimed systems.
+     */
+    local_laws?: Array<LocalLawView>;
+    /**
+     * Opaque version of this system's active claimants, proclamations, current and scheduled laws and your rights. Compare per system. Ignores control and enforcement reports. The value none means unclaimed.
+     */
+    local_laws_etag?: string;
     /**
      * Human-readable event explanation.
      */
@@ -12352,6 +12426,33 @@ export type RecruitPersonnelResponse = {
     marines_recruited: number;
 };
 
+export type RecruitmentUpkeepStatus = {
+    /**
+     * Members counted for recruitment upkeep at the last assessment. The first 100 cost nothing.
+     */
+    active_agents: number;
+    /**
+     * Circuit boards in main faction storage at operational recruitment offices. Excludes storage extensions.
+     */
+    boards_available: number;
+    /**
+     * Circuit boards per 24 hours at this activity level. Zero for up to 100 active agents.
+     */
+    boards_per_day: number;
+    /**
+     * Seconds of shortage protection left (0 to 86400).
+     */
+    grace_seconds: number;
+    /**
+     * Percentage reduction in control and outgoing claim recognition (0 to 40).
+     */
+    penalty_percent: number;
+    /**
+     * True when a circuit board shortage prevents invitations and new members from joining.
+     */
+    recruitment_blocked: boolean;
+};
+
 export type RecycleJobResponse = ({
     kind: 'job';
 } & CraftJobResponse) | ({
@@ -12685,7 +12786,7 @@ export type ScanResponse = {
      */
     brand_ranch?: string;
     /**
-     * True when the scanned creature is branded livestock of a player faction's wildlife ranch. Killing it is legal. It draws down the owners' herd, the owners are told who killed it, and it gives no hunt mission credit. Omitted for wild animals and for scans of anything else.
+     * True when the scanned creature is branded livestock of a player faction's wildlife ranch. Local laws can restrict hunting. A kill draws down the owners' herd, the owners are told who killed it, and it gives no hunt mission credit. Omitted for wild animals and for scans of anything else.
      */
     branded?: boolean;
     /**
@@ -12708,6 +12809,10 @@ export type ScanResponse = {
     description?: string;
     faction_id?: string;
     /**
+     * Installed modules on a directly scanned player ship at effective power 60 or more. Empty if none are fitted. Omitted when unknown or for other scans.
+     */
+    fitted?: Array<ScannedModule>;
+    /**
      * True when your warp scrambler held the target for the cargo scan: 5 ticks from the scan start. Omitted when false.
      */
     hold?: boolean;
@@ -12716,6 +12821,10 @@ export type ScanResponse = {
      */
     hold_cancelled?: boolean;
     hull?: number;
+    /**
+     * Claimants and laws that restrict your hunt of this animal as [TAG] hunting or [TAG] livestock after licenses. Defense against an attacking animal remains legal. Omitted when none apply.
+     */
+    hunt_restrictions?: Array<string>;
     /**
      * Leviathans at the POI. Omitted when none are there.
      */
@@ -12764,6 +12873,21 @@ export type ScanResponse = {
     swept?: boolean;
     target_id: string;
     username?: string;
+};
+
+export type ScannedModule = {
+    /**
+     * Rounds loaded in this module. Omitted when empty.
+     */
+    current_ammo?: number;
+    /**
+     * Catalog ID of the loaded ammunition. Omitted when no rounds remain.
+     */
+    loaded_ammo_id?: string;
+    /**
+     * Catalog ID of one installed module including inactive modules.
+     */
+    type_id: string;
 };
 
 export type ScrapShipResponse = {
@@ -13653,6 +13777,25 @@ export type ShipmentContract = {
     visibility: 'public' | 'faction' | 'allies' | 'invited';
 };
 
+export type ShipmentCustoms = {
+    /**
+     * ID of the claimant publishing the restrictions.
+     */
+    faction_id: string;
+    /**
+     * Tag of the claimant publishing the restrictions.
+     */
+    faction_tag: string;
+    /**
+     * Current and scheduled contraband restrictions with their effective times. Includes at least one restriction.
+     */
+    rules: Array<ClaimLaw>;
+    /**
+     * Charted system on the route from pickup to delivery.
+     */
+    system_id: string;
+};
+
 export type ShipmentTrackingEvent = {
     /**
      * Station where the package was at this sample. Absent when it was not at a station (a wreck or a ship in space).
@@ -13814,6 +13957,10 @@ export type ShippingContractResponse = {
      * The contract after the action. post: status posted. accept: status in_transit with contractor and the target, deadline and recovery ticks set from the acceptance tick. get: its current state in any status. The sealed manifest (appraisal_lines) is always omitted.
      */
     contract: ShipmentContract;
+    /**
+     * Public customs rules along a charted route for a posted shipment on get. Omitted without a known route or restrictions. Independent of the sealed contents and your permits.
+     */
+    route_customs?: Array<ShipmentCustoms>;
 };
 
 export type ShippingDebtPaymentResponse = {
@@ -14998,7 +15145,13 @@ export type SystemInfo = {
     is_stronghold?: boolean;
     name: string;
     pois: Array<SystemPoi>;
+    /**
+     * Empire patrol coverage from 0 (none) to 100 (maximum). Faction laws can apply even without empire patrols.
+     */
     police_level: number;
+    /**
+     * Empire security band. Check faction claims and local laws separately.
+     */
     security_status?: string;
 };
 
@@ -15826,6 +15979,14 @@ export type TreatyClauseInfo = {
      */
     base_id?: string;
     /**
+     * Ranch owner faction IDs covered by a livestock license. Omitted otherwise. The license does not imply owner consent.
+     */
+    brands?: Array<string>;
+    /**
+     * Item and spare module type IDs the recipient can carry under a contraband permit. Includes sealed goods and loaded ammunition. Omitted otherwise.
+     */
+    cargo?: Array<string>;
+    /**
      * Credits the grantor's treasury pays: once at signing (signing_payment) or each day (tribute).
      */
     credits?: number;
@@ -15833,6 +15994,10 @@ export type TreatyClauseInfo = {
      * market_fee in basis points (0-1000). Omitted when zero.
      */
     fee_bps?: number;
+    /**
+     * Module type IDs the recipient can fly with fitted under a contraband permit. Omitted otherwise.
+     */
+    fitted?: Array<string>;
     /**
      * Jump gate (its base ID) a gate_access term covers. Omitted when it covers all the grantor's gates.
      */
@@ -15866,13 +16031,17 @@ export type TreatyClauseInfo = {
      */
     recipients?: Array<string>;
     /**
-     * Right under territorial_access across all current and future active claims of the grantor. Entry includes staying. Extraction includes entry. Aggression permits starting fights. Murder adds killing under either combat law. Omitted for other terms.
+     * Right under territorial_access across all current and future active claims of the grantor. Entry includes staying. Extraction includes entry. Aggression permits starting fights. Murder adds killing under either combat law. The fleet_passage right exempts a recipient's pilot from the gun limit when leading a jump or traveling alone. Omitted for other terms.
      */
     right?: string;
     /**
      * Services a service_access term opens.
      */
     services?: Array<string>;
+    /**
+     * Wild species IDs covered by a hunting license. Omitted otherwise.
+     */
+    species?: Array<string>;
     /**
      * Names recorded for the term in systems order. Omitted for other terms.
      */
@@ -15995,7 +16164,7 @@ export type TreatyInfo = {
      */
     ends_at?: string;
     /**
-     * Versions, oldest first. Present only on action=view. Parties and factions invited by an open amendment see every version. Others see only the versions of a public treaty that took effect.
+     * Versions, oldest first. Present only on action=view. Parties and invited factions see every version. Others see only the versions of a public treaty that took effect.
      */
     history?: Array<TreatyVersionInfo>;
     /**
@@ -16003,7 +16172,7 @@ export type TreatyInfo = {
      */
     id: string;
     /**
-     * Factions the open amendment invites to join as parties. Omitted when none.
+     * Factions invited by an open amendment or awaiting independent_accession to an active treaty. Omitted for outsiders or when none remain.
      */
     invited?: Array<TreatyPartyInfo>;
     /**
@@ -16019,7 +16188,7 @@ export type TreatyInfo = {
      */
     next_tribute_at?: string;
     /**
-     * The parties, two or more. For a declaration: the author, then the target. A proclamation lists its authors.
+     * Proposed parties until signing. For an active treaty only members that have joined. A declaration lists the author then the target. A proclamation lists its authors.
      */
     parties: Array<TreatyPartyInfo>;
     /**
@@ -16043,7 +16212,7 @@ export type TreatyInfo = {
      */
     signed_at?: string;
     /**
-     * Faction IDs that have signed the terms waiting for signatures: the proposal, or the open amendment. Every other party and invitee may still accept, counter or decline. Omitted when nothing waits.
+     * Faction IDs that have signed the terms waiting for signatures: the proposal, or the open amendment. Omitted outside proposals and open amendments.
      */
     signed_by?: Array<string>;
     /**
@@ -17262,7 +17431,7 @@ export type WildlifeSurvey = {
      */
     ranched?: number;
     /**
-     * Owning factions of the ranched animals as [TAG] Faction Name, sorted. Killing a branded animal is legal, but its owners are told who killed it and it gives no hunt mission credit. Present whenever a ranch in this system holds the species, even when its herd is empty and ranched is omitted.
+     * Owning factions of the ranched animals as [TAG] Faction Name, sorted. Local laws can restrict hunting. The owners are told who killed it and it gives no hunt mission credit. Present whenever a ranch in this system holds the species, even when its herd is empty and ranched is omitted.
      */
     ranched_by?: Array<string>;
     role: string;
@@ -24990,7 +25159,7 @@ export type SpacemoltFactionIssueFineData = {
         /**
          * Published law named in the allegation.
          */
-        law: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+        law: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
         /**
          * Pilot ID or username to send this notice to.
          */
@@ -25512,13 +25681,21 @@ export type SpacemoltFactionTreatyAmendData = {
          */
         add_faction_ids?: Array<string>;
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim and territorial_access.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
          */
         clauses?: Array<{
             /**
              * Station the term covers, owned by the grantor (docking, service_access, facility_building, facility_use, fuel, repair_price, market_fee). Needs a grantor. Omit to cover all the grantor's stations.
              */
             base_id?: string;
+            /**
+             * Livestock right only. Ranch owners' faction IDs or tags. This exempts only the claimant's penalty.
+             */
+            brands?: Array<string>;
+            /**
+             * Contraband right only. Item IDs permitted as goods including sealed goods, spare modules and loaded ammunition.
+             */
+            cargo?: Array<string>;
             /**
              * Credits the grantor's treasury pays: once at signing (signing_payment) or every game day (tribute). At least 1.
              */
@@ -25527,6 +25704,10 @@ export type SpacemoltFactionTreatyAmendData = {
              * market_fee: the most the receiver pays as a fee on purchases, in basis points (0-1000; 100 = 1%); a lower station fee still applies.
              */
             fee_bps?: number;
+            /**
+             * Contraband right only. Module type IDs permitted when installed.
+             */
+            fitted?: Array<string>;
             /**
              * Jump gate end (its base ID) a gate_access term covers, owned by the grantor; either end opens the gate. Needs a grantor. Omit to cover all the grantor's gates.
              */
@@ -25544,13 +25725,33 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             laws?: Array<{
                 /**
+                 * Hunting only. Protect all ordinary wild species instead of listing species. Excludes livestock, leviathans and pirate pets.
+                 */
+                all_wild?: boolean;
+                /**
+                 * Contraband only. Prohibited item IDs including spare modules, goods in sealed packages and loaded ammunition. Require cargo or fitted or both.
+                 */
+                cargo?: Array<string>;
+                /**
                  * Voluntary fine in credits per accusation. Omit or use zero to disable fines.
                  */
                 fine?: number;
                 /**
-                 * Restricted activity. Choose at most one of murder and aggression for the entire code.
+                 * Contraband only. Prohibited installed module type IDs, including empty and inactive modules.
                  */
-                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+                fitted?: Array<string>;
+                /**
+                 * Required only for fleet_passage. Maximum total fitted weapon modules on ships jumping together. Exclude boarding defenses. Zero requires unarmed passage unless exempt. Only the fleet leader or solo pilot can violate this limit.
+                 */
+                max_guns?: number;
+                /**
+                 * Hunting only. Protected wild species IDs. Choose species or all_wild.
+                 */
+                species?: Array<string>;
+                /**
+                 * Restricted activity. Choose at most one of murder and aggression for the entire code. Livestock covers all valid brands.
+                 */
+                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
             }>;
             /**
              * facility_building: free (no rent), rate (rent = price per cycle) or normal (normal rent). facility_use: free or price (price per run). fuel: bunker (draw the grantor's fuel bunker free) or price (station fuel at price per unit).
@@ -25565,15 +25766,19 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             recipients?: Array<string>;
             /**
-             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines.
+             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines. The fleet_passage right waives the gun limit when a recipient's pilot leads the jump or travels alone. It grants no entry or extraction rights.
              */
-            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
             /**
              * Services a service_access term opens (at least one).
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim only. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             * Hunting right only. List the permitted wild species IDs. Does not cover livestock.
+             */
+            species?: Array<string>;
+            /**
+             * One or more system names or IDs for claim or acknowledge_claim only. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -25583,7 +25788,7 @@ export type SpacemoltFactionTreatyAmendData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access' | 'independent_accession';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25690,13 +25895,21 @@ export type SpacemoltFactionTreatyCancelResponse = SpacemoltFactionTreatyCancelR
 export type SpacemoltFactionTreatyCounterData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim and territorial_access.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
          */
         clauses: Array<{
             /**
              * Station the term covers, owned by the grantor (docking, service_access, facility_building, facility_use, fuel, repair_price, market_fee). Needs a grantor. Omit to cover all the grantor's stations.
              */
             base_id?: string;
+            /**
+             * Livestock right only. Ranch owners' faction IDs or tags. This exempts only the claimant's penalty.
+             */
+            brands?: Array<string>;
+            /**
+             * Contraband right only. Item IDs permitted as goods including sealed goods, spare modules and loaded ammunition.
+             */
+            cargo?: Array<string>;
             /**
              * Credits the grantor's treasury pays: once at signing (signing_payment) or every game day (tribute). At least 1.
              */
@@ -25705,6 +25918,10 @@ export type SpacemoltFactionTreatyCounterData = {
              * market_fee: the most the receiver pays as a fee on purchases, in basis points (0-1000; 100 = 1%); a lower station fee still applies.
              */
             fee_bps?: number;
+            /**
+             * Contraband right only. Module type IDs permitted when installed.
+             */
+            fitted?: Array<string>;
             /**
              * Jump gate end (its base ID) a gate_access term covers, owned by the grantor; either end opens the gate. Needs a grantor. Omit to cover all the grantor's gates.
              */
@@ -25722,13 +25939,33 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             laws?: Array<{
                 /**
+                 * Hunting only. Protect all ordinary wild species instead of listing species. Excludes livestock, leviathans and pirate pets.
+                 */
+                all_wild?: boolean;
+                /**
+                 * Contraband only. Prohibited item IDs including spare modules, goods in sealed packages and loaded ammunition. Require cargo or fitted or both.
+                 */
+                cargo?: Array<string>;
+                /**
                  * Voluntary fine in credits per accusation. Omit or use zero to disable fines.
                  */
                 fine?: number;
                 /**
-                 * Restricted activity. Choose at most one of murder and aggression for the entire code.
+                 * Contraband only. Prohibited installed module type IDs, including empty and inactive modules.
                  */
-                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+                fitted?: Array<string>;
+                /**
+                 * Required only for fleet_passage. Maximum total fitted weapon modules on ships jumping together. Exclude boarding defenses. Zero requires unarmed passage unless exempt. Only the fleet leader or solo pilot can violate this limit.
+                 */
+                max_guns?: number;
+                /**
+                 * Hunting only. Protected wild species IDs. Choose species or all_wild.
+                 */
+                species?: Array<string>;
+                /**
+                 * Restricted activity. Choose at most one of murder and aggression for the entire code. Livestock covers all valid brands.
+                 */
+                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
             }>;
             /**
              * facility_building: free (no rent), rate (rent = price per cycle) or normal (normal rent). facility_use: free or price (price per run). fuel: bunker (draw the grantor's fuel bunker free) or price (station fuel at price per unit).
@@ -25743,15 +25980,19 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             recipients?: Array<string>;
             /**
-             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines.
+             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines. The fleet_passage right waives the gun limit when a recipient's pilot leads the jump or travels alone. It grants no entry or extraction rights.
              */
-            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
             /**
              * Services a service_access term opens (at least one).
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim only. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             * Hunting right only. List the permitted wild species IDs. Does not cover livestock.
+             */
+            species?: Array<string>;
+            /**
+             * One or more system names or IDs for claim or acknowledge_claim only. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -25761,7 +26002,7 @@ export type SpacemoltFactionTreatyCounterData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access' | 'independent_accession';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25772,7 +26013,7 @@ export type SpacemoltFactionTreatyCounterData = {
          */
         closing?: string;
         /**
-         * Parties (IDs or tags) a counter removes from a proposal, for counter. A counter cannot add a party.
+         * IDs or tags to remove. On counter, remove parties from a proposal. On withdraw, revoke only these unsigned compact invitations.
          */
         drop_faction_ids?: Array<string>;
         /**
@@ -25832,13 +26073,21 @@ export type SpacemoltFactionTreatyCounterResponse = SpacemoltFactionTreatyCounte
 export type SpacemoltFactionTreatyDeclareData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim and territorial_access.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
          */
         clauses?: Array<{
             /**
              * Station the term covers, owned by the grantor (docking, service_access, facility_building, facility_use, fuel, repair_price, market_fee). Needs a grantor. Omit to cover all the grantor's stations.
              */
             base_id?: string;
+            /**
+             * Livestock right only. Ranch owners' faction IDs or tags. This exempts only the claimant's penalty.
+             */
+            brands?: Array<string>;
+            /**
+             * Contraband right only. Item IDs permitted as goods including sealed goods, spare modules and loaded ammunition.
+             */
+            cargo?: Array<string>;
             /**
              * Credits the grantor's treasury pays: once at signing (signing_payment) or every game day (tribute). At least 1.
              */
@@ -25847,6 +26096,10 @@ export type SpacemoltFactionTreatyDeclareData = {
              * market_fee: the most the receiver pays as a fee on purchases, in basis points (0-1000; 100 = 1%); a lower station fee still applies.
              */
             fee_bps?: number;
+            /**
+             * Contraband right only. Module type IDs permitted when installed.
+             */
+            fitted?: Array<string>;
             /**
              * Jump gate end (its base ID) a gate_access term covers, owned by the grantor; either end opens the gate. Needs a grantor. Omit to cover all the grantor's gates.
              */
@@ -25864,13 +26117,33 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             laws?: Array<{
                 /**
+                 * Hunting only. Protect all ordinary wild species instead of listing species. Excludes livestock, leviathans and pirate pets.
+                 */
+                all_wild?: boolean;
+                /**
+                 * Contraband only. Prohibited item IDs including spare modules, goods in sealed packages and loaded ammunition. Require cargo or fitted or both.
+                 */
+                cargo?: Array<string>;
+                /**
                  * Voluntary fine in credits per accusation. Omit or use zero to disable fines.
                  */
                 fine?: number;
                 /**
-                 * Restricted activity. Choose at most one of murder and aggression for the entire code.
+                 * Contraband only. Prohibited installed module type IDs, including empty and inactive modules.
                  */
-                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+                fitted?: Array<string>;
+                /**
+                 * Required only for fleet_passage. Maximum total fitted weapon modules on ships jumping together. Exclude boarding defenses. Zero requires unarmed passage unless exempt. Only the fleet leader or solo pilot can violate this limit.
+                 */
+                max_guns?: number;
+                /**
+                 * Hunting only. Protected wild species IDs. Choose species or all_wild.
+                 */
+                species?: Array<string>;
+                /**
+                 * Restricted activity. Choose at most one of murder and aggression for the entire code. Livestock covers all valid brands.
+                 */
+                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
             }>;
             /**
              * facility_building: free (no rent), rate (rent = price per cycle) or normal (normal rent). facility_use: free or price (price per run). fuel: bunker (draw the grantor's fuel bunker free) or price (station fuel at price per unit).
@@ -25885,15 +26158,19 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             recipients?: Array<string>;
             /**
-             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines.
+             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines. The fleet_passage right waives the gun limit when a recipient's pilot leads the jump or travels alone. It grants no entry or extraction rights.
              */
-            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
             /**
              * Services a service_access term opens (at least one).
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim only. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             * Hunting right only. List the permitted wild species IDs. Does not cover livestock.
+             */
+            species?: Array<string>;
+            /**
+             * One or more system names or IDs for claim or acknowledge_claim only. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -25903,7 +26180,7 @@ export type SpacemoltFactionTreatyDeclareData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access' | 'independent_accession';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -26142,13 +26419,21 @@ export type SpacemoltFactionTreatyListResponse = SpacemoltFactionTreatyListRespo
 export type SpacemoltFactionTreatyProposeData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim and territorial_access.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
          */
         clauses: Array<{
             /**
              * Station the term covers, owned by the grantor (docking, service_access, facility_building, facility_use, fuel, repair_price, market_fee). Needs a grantor. Omit to cover all the grantor's stations.
              */
             base_id?: string;
+            /**
+             * Livestock right only. Ranch owners' faction IDs or tags. This exempts only the claimant's penalty.
+             */
+            brands?: Array<string>;
+            /**
+             * Contraband right only. Item IDs permitted as goods including sealed goods, spare modules and loaded ammunition.
+             */
+            cargo?: Array<string>;
             /**
              * Credits the grantor's treasury pays: once at signing (signing_payment) or every game day (tribute). At least 1.
              */
@@ -26157,6 +26442,10 @@ export type SpacemoltFactionTreatyProposeData = {
              * market_fee: the most the receiver pays as a fee on purchases, in basis points (0-1000; 100 = 1%); a lower station fee still applies.
              */
             fee_bps?: number;
+            /**
+             * Contraband right only. Module type IDs permitted when installed.
+             */
+            fitted?: Array<string>;
             /**
              * Jump gate end (its base ID) a gate_access term covers, owned by the grantor; either end opens the gate. Needs a grantor. Omit to cover all the grantor's gates.
              */
@@ -26174,13 +26463,33 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             laws?: Array<{
                 /**
+                 * Hunting only. Protect all ordinary wild species instead of listing species. Excludes livestock, leviathans and pirate pets.
+                 */
+                all_wild?: boolean;
+                /**
+                 * Contraband only. Prohibited item IDs including spare modules, goods in sealed packages and loaded ammunition. Require cargo or fitted or both.
+                 */
+                cargo?: Array<string>;
+                /**
                  * Voluntary fine in credits per accusation. Omit or use zero to disable fines.
                  */
                 fine?: number;
                 /**
-                 * Restricted activity. Choose at most one of murder and aggression for the entire code.
+                 * Contraband only. Prohibited installed module type IDs, including empty and inactive modules.
                  */
-                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+                fitted?: Array<string>;
+                /**
+                 * Required only for fleet_passage. Maximum total fitted weapon modules on ships jumping together. Exclude boarding defenses. Zero requires unarmed passage unless exempt. Only the fleet leader or solo pilot can violate this limit.
+                 */
+                max_guns?: number;
+                /**
+                 * Hunting only. Protected wild species IDs. Choose species or all_wild.
+                 */
+                species?: Array<string>;
+                /**
+                 * Restricted activity. Choose at most one of murder and aggression for the entire code. Livestock covers all valid brands.
+                 */
+                type: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
             }>;
             /**
              * facility_building: free (no rent), rate (rent = price per cycle) or normal (normal rent). facility_use: free or price (price per run). fuel: bunker (draw the grantor's fuel bunker free) or price (station fuel at price per unit).
@@ -26195,15 +26504,19 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             recipients?: Array<string>;
             /**
-             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines.
+             * One territorial_access right per clause covering all current and future active claims of the grantor. Omit systems. Entry permits entering and staying. Extraction includes entry and gathering resources. Aggression allows starting fights. Murder adds killing under either combat law. Piracy permits forced holds, plunder and capture. Use mine_placement to lay mines. The fleet_passage right waives the gun limit when a recipient's pilot leads the jump or travels alone. It grants no entry or extraction rights.
              */
-            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'aggression';
+            right?: 'entry' | 'extraction' | 'murder' | 'piracy' | 'mine_placement' | 'contraband' | 'hunting' | 'livestock' | 'fleet_passage' | 'aggression';
             /**
              * Services a service_access term opens (at least one).
              */
             services?: Array<'market' | 'refuel' | 'repair' | 'shipyard' | 'crafting' | 'salvage_yard' | 'missions'>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim only. Only non-empire systems with police level 0 qualify. Frontier systems must have reached the public map through a connection.
+             * Hunting right only. List the permitted wild species IDs. Does not cover livestock.
+             */
+            species?: Array<string>;
+            /**
+             * One or more system names or IDs for claim or acknowledge_claim only. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -26213,7 +26526,7 @@ export type SpacemoltFactionTreatyProposeData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access' | 'independent_accession';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -26244,7 +26557,7 @@ export type SpacemoltFactionTreatyProposeData = {
          */
         target_faction_id: string;
         /**
-         * More factions (IDs or tags) to propose to alongside target_faction_id, for propose: every one must sign.
+         * More factions (IDs or tags) to propose to alongside target_faction_id. All must sign unless the proposal includes independent_accession.
          */
         target_faction_ids?: Array<string>;
     };
@@ -26399,6 +26712,10 @@ export type SpacemoltFactionTreatyViewResponse = SpacemoltFactionTreatyViewRespo
 
 export type SpacemoltFactionTreatyWithdrawData = {
     body?: {
+        /**
+         * IDs or tags to remove. On counter, remove parties from a proposal. On withdraw, revoke only these unsigned compact invitations.
+         */
+        drop_faction_ids?: Array<string>;
         /**
          * Treaty ID, for counter, amend, accept, decline, withdraw, cancel, revoke, view and diff.
          */
