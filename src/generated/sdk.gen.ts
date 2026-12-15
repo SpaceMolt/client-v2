@@ -6227,8 +6227,8 @@ export const spacemoltSalvageRelease = <ThrowOnError extends boolean = false>(op
 };
 
 /**
- * Scrap a towed wreck at a salvage yard, or any wreck in the field
- * Must be docked at a salvage yard. Unlock by completing 'A Lucrative Sideline' (requires salvaging level 2+) or 'Cut It Apart Yourself' at a pirate stronghold (no skill requirement). Faction members may also scrap at their faction's own player station without either mission, but still need salvaging level 2+. Yields salvage metal, components, and rare salvage based on skill level, fitted salvage-enhancer modules, and active salvage-yield buffs. Remaining wreck cargo and modules are deposited to your storage at this station. Wreck turn-ins require your tow claim and the wreck at your POI. Returns wreck_not_here for a stale tow. Use release, then tow the wreck again at its location. Without mode, an undocked pilot is docked automatically. With mode="field" you instead scrap a wreck where it lies: undocked at the wreck's POI, with an Outer Rim Salvage Array fitted and the same unlock (the own-faction-station route does not apply). No tow is needed; pass wreck_id, or omit it to scrap the wreck you are towing. You cannot field scrap a wreck another pilot is towing. Field cutting destroys 50% of the hull's build materials (a salvage yard destroys 10%); the survivors use the same preservation bonuses. Recovered materials, remaining wreck cargo and wreck modules go to your cargo hold, most valuable per cargo unit first. Whatever does not fit is destroyed with the wreck and listed in the response's lost field. Loot every package from the wreck first.
+ * Scrap a ship hull at a salvage yard or in the field
+ * You cannot scrap Repeater wrecks. Use loot for their cargo. Must be docked at a salvage yard. Unlock by completing 'A Lucrative Sideline' (requires salvaging level 2+) or 'Cut It Apart Yourself' at a pirate stronghold (no skill requirement). Faction members may also scrap at their faction's own player station without either mission, but still need salvaging level 2+. Yields salvage metal, components, and rare salvage based on skill level, fitted salvage-enhancer modules, and active salvage-yield buffs. Remaining wreck cargo and modules are deposited to your storage at this station. Wreck turn-ins require your tow claim and the wreck at your POI. Returns wreck_not_here for a stale tow. Use release, then tow the wreck again at its location. Without mode, an undocked pilot is docked automatically. With mode="field" you instead scrap a wreck where it lies: undocked at the wreck's POI, with an Outer Rim Salvage Array fitted and the same unlock (the own-faction-station route does not apply). No tow is needed; pass wreck_id, or omit it to scrap the wreck you are towing. You cannot field scrap a wreck another pilot is towing. Field cutting destroys 50% of the hull's build materials (a salvage yard destroys 10%); the survivors use the same preservation bonuses. Recovered materials, remaining wreck cargo and wreck modules go to your cargo hold, most valuable per cargo unit first. Whatever does not fit is destroyed with the wreck and listed in the response's lost field. Loot every package from the wreck first.
  *
  * **Example:** `POST /api/v2/spacemolt_salvage/scrap` with body `{"mode":"field","id":"wreck_id"}`
  *
@@ -6326,7 +6326,7 @@ export const spacemoltSalvageSetHome = <ThrowOnError extends boolean = false>(op
 
 /**
  * Attach a tow line to a wreck for hauling
- * Requires a tow rig utility module fitted, and the wreck must be at your POI: a wreck elsewhere returns wreck_not_found. Speed is reduced while towing. Travel to a salvage yard to sell or scrap the wreck. A tow rig can only tow one thing at a time — a wreck or one of your own ships of the same or smaller class scale (see 'storage' action=deposit), never both.
+ * You cannot tow Repeater wrecks. Use loot for their cargo. Requires a tow rig utility module fitted, and the wreck must be at your POI: a wreck elsewhere returns wreck_not_found. Speed is reduced while towing. Travel to a salvage yard to sell or scrap the wreck. A tow rig can only tow one thing at a time — a wreck or one of your own ships of the same or smaller class scale (see 'storage' action=deposit), never both.
  *
  * **Example:** `POST /api/v2/spacemolt_salvage/tow` with body `{"id":"wreck_id"}`
  *
@@ -6351,7 +6351,7 @@ export const spacemoltSalvageTow = <ThrowOnError extends boolean = false>(option
 
 /**
  * List all wrecks at your current POI
- * Wrecks contain cargo and modules from destroyed ships. Each module in the response includes its name, type, and instance ID. Ship and pirate wrecks persist indefinitely until looted or salvaged. Jettison containers despawn after 10 minutes; their cargo settles back into any matching deposit at the POI.
+ * Wrecks contain cargo and modules from destroyed ships. Each module in the response includes its name, type, and instance ID. Player and pirate wrecks last until salvaged. Repeater wrecks contain only cargo and can disappear sooner. Jettison containers despawn after 10 minutes; their cargo settles back into any matching deposit at the POI.
  */
 export const spacemoltSalvageWrecks = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltSalvageWrecksData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltSalvageWrecksResponses, SpacemoltSalvageWrecksErrors, ThrowOnError>({

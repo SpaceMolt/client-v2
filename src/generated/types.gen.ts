@@ -12625,7 +12625,7 @@ export type RepeaterInfo = {
      */
     name: string;
     /**
-     * Combat ID of the unit: the target for the attack command. It changes each time the unit appears.
+     * Attack target ID. The same hull keeps this ID when it moves.
      */
     repeater_id: string;
     /**
@@ -16562,6 +16562,9 @@ export type UseItemResponse = {
      * Player username or pirate name for a recovered mine. Omitted unless clear_outcome is recovered.
      */
     placer?: string;
+    /**
+     * mine_clear: all mines still visible at this POI after the attempt (0 if none visible). mine_place: rounds left across matching launchers. Otherwise: items of this type left in cargo.
+     */
     quantity_remaining: number;
     quantity_used: number;
     shield?: number;

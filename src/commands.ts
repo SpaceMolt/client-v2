@@ -2117,7 +2117,7 @@ const entries: [string, CommandMeta][] = [
     toolGroup: "spacemolt_salvage",
     action: "scrap",
     operationId: "spacemolt_salvage_scrap",
-    summary: "Scrap a towed wreck at a salvage yard, or any wreck in the field",
+    summary: "Scrap a ship hull at a salvage yard or in the field",
     params: [{"name":"id","type":"string","description":"mode=field only: ID of a wreck at your POI (use get_wrecks). Omit to scrap the wreck you are towing.","required":false,"positionalIndex":0},{"name":"mode","type":"string","description":"Omit (or \"yard\") to scrap your towed wreck at a salvage yard. \"field\" scraps a wreck where it lies with an Outer Rim Salvage Array fitted.","required":false,"positionalIndex":-1,"enumValues":["yard","field"]}],
     isAmbiguous: false,
   }],
