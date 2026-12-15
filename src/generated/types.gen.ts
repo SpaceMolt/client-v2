@@ -1136,7 +1136,7 @@ export type Base = {
 
 export type BaseCostResponse = {
     /**
-     * True when your current location passes these checks: you are in a faction, undocked at a point of interest outside empire territory and empire patrol coverage, the POI and the system host no station, and a Station Core is in your cargo. It does not check the ManageBases permission, the fee, the station cap or the POI type; build_base checks those.
+     * True when you can found a fixed station here. Checks ManageBases, site eligibility, construction restrictions and permits, the faction cap, Station Core and fee. Always present.
      */
     eligible_here: boolean;
     /**
@@ -1148,9 +1148,13 @@ export type BaseCostResponse = {
      */
     max_per_faction: number;
     /**
-     * Credits charged to found an outpost with build_outpost, on top of the Outpost Kit. Taken from the faction treasury first, then your wallet, and not refunded when the outpost is dismantled. founding_fee is the station fee; the other fields of this response cover stations only.
+     * Credits charged to deploy an outpost, on top of the Outpost Kit. Taken from the faction treasury first, then your wallet, and not refunded when the outpost is dismantled.
      */
     outpost_founding_fee: number;
+    /**
+     * True when you have ManageBases and meet the player and site checks for an outpost. Excludes the Outpost Kit and fee. Always present.
+     */
+    outpost_site_eligible: boolean;
     /**
      * Human-readable result of the eligible_here check: the first failed check when eligible_here is false, or a confirmation with the fee when it is true. Present on every response.
      */
@@ -2663,6 +2667,10 @@ export type ClaimLaw = {
      * Maximum fitted guns across ships completing one jump. Only the leader or solo pilot needs fleet_passage clearance above the limit. Zero allows unarmed passage. Omit for other laws and permits.
      */
     max_guns?: number;
+    /**
+     * True when a murder or aggression law exempts opponents in a declared war including active war pacts. False or omitted grants no war exemption. Other laws still apply.
+     */
+    respect_declared_wars?: boolean;
     /**
      * Wild species IDs under a hunting ban or license. Omitted for all_wild and other laws.
      */
@@ -12444,7 +12452,7 @@ export type RecruitmentUpkeepStatus = {
      */
     grace_seconds: number;
     /**
-     * Percentage reduction in control and outgoing claim recognition (0 to 40).
+     * Percentage reduction in control and outgoing diplomatic weight for recognition and objections (0 to 40).
      */
     penalty_percent: number;
     /**
@@ -15089,7 +15097,11 @@ export type SwitchShipResponse = {
 
 export type SystemClaim = {
     /**
-     * Claim strength from 0 (weakest) to 100 (strongest) after the strongest rival claim reduces it. Controls map color intensity only. Always present for active claims.
+     * True when this claimant requires a construction_permit for other factions to found fixed stations. Starts after 24 hours at 75 or higher and ends below 65 or on claim loss. Uses unrounded control. Omitted when this claimant imposes no restriction. Existing stations and outposts are unaffected.
+     */
+    construction_restricted?: boolean;
+    /**
+     * Claim strength from 0 (weakest) to 100 (strongest) after the strongest rival claim reduces it. Sustained high control can restrict new station construction. Always present for active claims.
      */
     control: number;
     /**
@@ -15987,6 +15999,14 @@ export type TreatyClauseInfo = {
      */
     cargo?: Array<string>;
     /**
+     * Faction ID whose claims the author disputes in object_claim. Omitted for other terms.
+     */
+    claimant?: string;
+    /**
+     * Faction name and tag recorded for an objection. If absent on object_claim use the claimant ID. Omitted for other terms.
+     */
+    claimant_label?: string;
+    /**
      * Credits the grantor's treasury pays: once at signing (signing_payment) or each day (tribute).
      */
     credits?: number;
@@ -16027,7 +16047,7 @@ export type TreatyClauseInfo = {
      */
     price?: number;
     /**
-     * Recipient faction IDs. territorial_access always lists the recipients. acknowledge_claim always names one claimant. Omitted for proclamations and other grants to all remaining parties.
+     * Recipient faction IDs. territorial_access and construction_permit always list the recipients. acknowledge_claim always names one claimant. Omitted for proclamations and other grants to all remaining parties.
      */
     recipients?: Array<string>;
     /**
@@ -16047,7 +16067,7 @@ export type TreatyClauseInfo = {
      */
     system_names?: Array<string>;
     /**
-     * System IDs covered by claim or acknowledge_claim. Omitted for other terms.
+     * System IDs covered by claim, object_claim, acknowledge_claim or construction_permit. Omitted for other terms.
      */
     systems?: Array<string>;
     /**
@@ -16070,7 +16090,7 @@ export type TreatyDiffResponse = {
      */
     action: 'diff';
     /**
-     * New terms. For claim and acknowledge_claim only the systems gaining each term. Empty if none.
+     * New terms. For system-specific terms only the systems gaining each term. Empty if none.
      */
     added_clauses: Array<TreatyClauseInfo>;
     /**
@@ -16090,7 +16110,7 @@ export type TreatyDiffResponse = {
      */
     pending: boolean;
     /**
-     * Old terms. For claim and acknowledge_claim only the systems losing each term. Empty if none.
+     * Old terms. For system-specific terms only the systems losing each term. Empty if none.
      */
     removed_clauses: Array<TreatyClauseInfo>;
     /**
@@ -25684,7 +25704,7 @@ export type SpacemoltFactionTreatyAmendData = {
          */
         add_faction_ids?: Array<string>;
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claim, object_claim and one faction-wide law_code. Only treaties accept acknowledge_claim, construction_permit, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
          */
         clauses?: Array<{
             /**
@@ -25699,6 +25719,10 @@ export type SpacemoltFactionTreatyAmendData = {
              * Contraband right only. Item IDs permitted as goods including sealed goods, spare modules and loaded ammunition.
              */
             cargo?: Array<string>;
+            /**
+             * Another faction's ID or tag. Required only for object_claim in a sole-author proclamation. Disputes its claims in the listed systems. No grantor or recipients.
+             */
+            claimant?: string;
             /**
              * Credits the grantor's treasury pays: once at signing (signing_payment) or every game day (tribute). At least 1.
              */
@@ -25716,7 +25740,7 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag that gives this term. Required for territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
+             * Faction ID or tag that gives this term. Required for construction_permit or territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
@@ -25748,6 +25772,10 @@ export type SpacemoltFactionTreatyAmendData = {
                  */
                 max_guns?: number;
                 /**
+                 * Murder or aggression only. Allow attacks and kills between opponents in the same active war, including war pact participants. Defaults to false. Other laws still apply.
+                 */
+                respect_declared_wars?: boolean;
+                /**
                  * Hunting only. Protected wild species IDs. Choose species or all_wild.
                  */
                 species?: Array<string>;
@@ -25765,7 +25793,7 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For construction_permit or territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
             /**
@@ -25781,7 +25809,7 @@ export type SpacemoltFactionTreatyAmendData = {
              */
             species?: Array<string>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim only. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
+             * One or more system names or IDs for claim, object_claim, acknowledge_claim or construction_permit. A construction permit waives only the grantor's restriction on founding fixed stations here. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -25791,7 +25819,7 @@ export type SpacemoltFactionTreatyAmendData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access' | 'independent_accession';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'object_claim' | 'law_code' | 'acknowledge_claim' | 'construction_permit' | 'territorial_access' | 'independent_accession';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -25898,7 +25926,7 @@ export type SpacemoltFactionTreatyCancelResponse = SpacemoltFactionTreatyCancelR
 export type SpacemoltFactionTreatyCounterData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claim, object_claim and one faction-wide law_code. Only treaties accept acknowledge_claim, construction_permit, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
          */
         clauses: Array<{
             /**
@@ -25913,6 +25941,10 @@ export type SpacemoltFactionTreatyCounterData = {
              * Contraband right only. Item IDs permitted as goods including sealed goods, spare modules and loaded ammunition.
              */
             cargo?: Array<string>;
+            /**
+             * Another faction's ID or tag. Required only for object_claim in a sole-author proclamation. Disputes its claims in the listed systems. No grantor or recipients.
+             */
+            claimant?: string;
             /**
              * Credits the grantor's treasury pays: once at signing (signing_payment) or every game day (tribute). At least 1.
              */
@@ -25930,7 +25962,7 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag that gives this term. Required for territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
+             * Faction ID or tag that gives this term. Required for construction_permit or territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
@@ -25962,6 +25994,10 @@ export type SpacemoltFactionTreatyCounterData = {
                  */
                 max_guns?: number;
                 /**
+                 * Murder or aggression only. Allow attacks and kills between opponents in the same active war, including war pact participants. Defaults to false. Other laws still apply.
+                 */
+                respect_declared_wars?: boolean;
+                /**
                  * Hunting only. Protected wild species IDs. Choose species or all_wild.
                  */
                 species?: Array<string>;
@@ -25979,7 +26015,7 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For construction_permit or territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
             /**
@@ -25995,7 +26031,7 @@ export type SpacemoltFactionTreatyCounterData = {
              */
             species?: Array<string>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim only. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
+             * One or more system names or IDs for claim, object_claim, acknowledge_claim or construction_permit. A construction permit waives only the grantor's restriction on founding fixed stations here. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -26005,7 +26041,7 @@ export type SpacemoltFactionTreatyCounterData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access' | 'independent_accession';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'object_claim' | 'law_code' | 'acknowledge_claim' | 'construction_permit' | 'territorial_access' | 'independent_accession';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -26076,7 +26112,7 @@ export type SpacemoltFactionTreatyCounterResponse = SpacemoltFactionTreatyCounte
 export type SpacemoltFactionTreatyDeclareData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claim, object_claim and one faction-wide law_code. Only treaties accept acknowledge_claim, construction_permit, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
          */
         clauses?: Array<{
             /**
@@ -26091,6 +26127,10 @@ export type SpacemoltFactionTreatyDeclareData = {
              * Contraband right only. Item IDs permitted as goods including sealed goods, spare modules and loaded ammunition.
              */
             cargo?: Array<string>;
+            /**
+             * Another faction's ID or tag. Required only for object_claim in a sole-author proclamation. Disputes its claims in the listed systems. No grantor or recipients.
+             */
+            claimant?: string;
             /**
              * Credits the grantor's treasury pays: once at signing (signing_payment) or every game day (tribute). At least 1.
              */
@@ -26108,7 +26148,7 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag that gives this term. Required for territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
+             * Faction ID or tag that gives this term. Required for construction_permit or territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
@@ -26140,6 +26180,10 @@ export type SpacemoltFactionTreatyDeclareData = {
                  */
                 max_guns?: number;
                 /**
+                 * Murder or aggression only. Allow attacks and kills between opponents in the same active war, including war pact participants. Defaults to false. Other laws still apply.
+                 */
+                respect_declared_wars?: boolean;
+                /**
                  * Hunting only. Protected wild species IDs. Choose species or all_wild.
                  */
                 species?: Array<string>;
@@ -26157,7 +26201,7 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For construction_permit or territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
             /**
@@ -26173,7 +26217,7 @@ export type SpacemoltFactionTreatyDeclareData = {
              */
             species?: Array<string>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim only. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
+             * One or more system names or IDs for claim, object_claim, acknowledge_claim or construction_permit. A construction permit waives only the grantor's restriction on founding fixed stations here. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -26183,7 +26227,7 @@ export type SpacemoltFactionTreatyDeclareData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access' | 'independent_accession';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'object_claim' | 'law_code' | 'acknowledge_claim' | 'construction_permit' | 'territorial_access' | 'independent_accession';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
@@ -26194,7 +26238,7 @@ export type SpacemoltFactionTreatyDeclareData = {
          */
         closing?: string;
         /**
-         * Factions (IDs or tags) to co-sign a free_text proclamation without claims or a law code. It takes effect when every co-signer has signed it.
+         * Factions (IDs or tags) to co-sign a proclamation containing only free_text. It takes effect when every co-signer has signed it.
          */
         co_signer_ids?: Array<string>;
         /**
@@ -26422,7 +26466,7 @@ export type SpacemoltFactionTreatyListResponse = SpacemoltFactionTreatyListRespo
 export type SpacemoltFactionTreatyProposeData = {
     body?: {
         /**
-         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claims and one faction-wide law_code. Only treaties accept acknowledge_claim, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
+         * One to 30 clauses for a proposal, counter, amendment, grant or proclamation. A public proclamation accepts free_text. A sole author can also publish claim, object_claim and one faction-wide law_code. Only treaties accept acknowledge_claim, construction_permit, territorial_access and independent_accession. Add independent_accession with no fields to mutual intel_sharing, chart_sharing or trade_intel_sharing terms with optional free_text. The second signature activates the compact for signers. Remaining invitees join individually.
          */
         clauses: Array<{
             /**
@@ -26437,6 +26481,10 @@ export type SpacemoltFactionTreatyProposeData = {
              * Contraband right only. Item IDs permitted as goods including sealed goods, spare modules and loaded ammunition.
              */
             cargo?: Array<string>;
+            /**
+             * Another faction's ID or tag. Required only for object_claim in a sole-author proclamation. Disputes its claims in the listed systems. No grantor or recipients.
+             */
+            claimant?: string;
             /**
              * Credits the grantor's treasury pays: once at signing (signing_payment) or every game day (tribute). At least 1.
              */
@@ -26454,7 +26502,7 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             gate_id?: string;
             /**
-             * Faction ID or tag that gives this term. Required for territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
+             * Faction ID or tag that gives this term. Required for construction_permit or territorial_access (the claimant), acknowledge_claim (the recognizing party), signing_payment and tribute (the payer). Omit for mutual terms and proclamations. A grant always uses your faction.
              */
             grantor?: string;
             /**
@@ -26486,6 +26534,10 @@ export type SpacemoltFactionTreatyProposeData = {
                  */
                 max_guns?: number;
                 /**
+                 * Murder or aggression only. Allow attacks and kills between opponents in the same active war, including war pact participants. Defaults to false. Other laws still apply.
+                 */
+                respect_declared_wars?: boolean;
+                /**
                  * Hunting only. Protected wild species IDs. Choose species or all_wild.
                  */
                 species?: Array<string>;
@@ -26503,7 +26555,7 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             price?: number;
             /**
-             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
+             * Faction IDs or tags that receive the term from the grantor. Omit for all other parties. For construction_permit or territorial_access name one or more recipients. For acknowledge_claim always name one claimant. With more than two parties, signing_payment and tribute need one payee.
              */
             recipients?: Array<string>;
             /**
@@ -26519,7 +26571,7 @@ export type SpacemoltFactionTreatyProposeData = {
              */
             species?: Array<string>;
             /**
-             * One or more system names or IDs for claim or acknowledge_claim only. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
+             * One or more system names or IDs for claim, object_claim, acknowledge_claim or construction_permit. A construction permit waives only the grantor's restriction on founding fixed stations here. Only systems outside empire territory with no empire patrol coverage qualify. Frontier systems must have reached the public map through a connection.
              */
             systems?: Array<string>;
             /**
@@ -26529,7 +26581,7 @@ export type SpacemoltFactionTreatyProposeData = {
             /**
              * Clause type.
              */
-            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'law_code' | 'acknowledge_claim' | 'territorial_access' | 'independent_accession';
+            type: 'non_aggression' | 'free_text' | 'defense_pact' | 'war_pact' | 'end_war' | 'intel_sharing' | 'chart_sharing' | 'trade_intel_sharing' | 'docking' | 'service_access' | 'facility_building' | 'facility_use' | 'fuel' | 'repair_price' | 'market_fee' | 'gate_access' | 'shipping_contracts' | 'signing_payment' | 'tribute' | 'claim' | 'object_claim' | 'law_code' | 'acknowledge_claim' | 'construction_permit' | 'territorial_access' | 'independent_accession';
             /**
              * end_war: the war to end; its two leaders must both be parties. Optional when the parties lead only one war.
              */
