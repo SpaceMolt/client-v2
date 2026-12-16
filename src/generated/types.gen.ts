@@ -4436,6 +4436,33 @@ export type FacilityFactionUpgradeResponse = {
     };
 };
 
+export type FacilityFireResponse = {
+    /**
+     * Facility action that issued the fire order.
+     */
+    action: 'faction_fire';
+    /**
+     * Battle ID for a local ship attack. Omitted for mine and POI targets.
+     */
+    battle_id?: string;
+    /**
+     * True if a shell hit a ship at the target POI. Omitted on a miss or a local order.
+     */
+    hit?: boolean;
+    /**
+     * Summary of the fire order and its result.
+     */
+    message: string;
+    /**
+     * Number of mines destroyed by this order. Omitted when zero.
+     */
+    mines_destroyed?: number;
+    /**
+     * Requested ship or mine type or POI with its target prefix.
+     */
+    target: string;
+};
+
 export type FacilityHelpResponse = {
     action: 'help';
     help: string;
@@ -4688,7 +4715,7 @@ export type FacilityRepairResponse = {
     ticks_to_complete: number;
 };
 
-export type FacilityResponse = FacilityListResponse | FacilityOwnedResponse | FacilityFactionOwnedResponse | FacilityHelpResponse | FacilityBuildResponse | FacilityUpgradesResponse | FacilityUpgradeResponse | FacilityDismantleResponse | FacilityRepairResponse | FacilityFactionBuildResponse | FacilityFactionUpgradeResponse | FacilityFactionListResponse | FacilityTransferResponse | FacilityPersonalBuildResponse | FacilityPersonalDecorateResponse | FacilityPersonalVisitResponse | FacilityTypeDiscoveryResponse | FacilityTypeListResponse | FacilityTypeDetailResponse | FacilityListForSaleResponse | FacilityBrowseForSaleResponse | FacilityBuyListingResponse | FacilityCancelListingResponse | CraftJobResponse | PackageJobResponse | FacilityJobListResponse | JobCancelResponse | BulkJobCancelResponse | JobReorderResponse | SetOutputPriceResponse | SetAccessResponse | SetFacilityNameResponse | SetFacilityDescriptionResponse | RanchStatusResponse | RanchSetCullResponse;
+export type FacilityResponse = FacilityListResponse | FacilityOwnedResponse | FacilityFactionOwnedResponse | FacilityHelpResponse | FacilityBuildResponse | FacilityUpgradesResponse | FacilityUpgradeResponse | FacilityDismantleResponse | FacilityRepairResponse | FacilityFactionBuildResponse | FacilityFireResponse | FacilityFactionUpgradeResponse | FacilityFactionListResponse | FacilityTransferResponse | FacilityPersonalBuildResponse | FacilityPersonalDecorateResponse | FacilityPersonalVisitResponse | FacilityTypeDiscoveryResponse | FacilityTypeListResponse | FacilityTypeDetailResponse | FacilityListForSaleResponse | FacilityBrowseForSaleResponse | FacilityBuyListingResponse | FacilityCancelListingResponse | CraftJobResponse | PackageJobResponse | FacilityJobListResponse | JobCancelResponse | BulkJobCancelResponse | JobReorderResponse | SetOutputPriceResponse | SetAccessResponse | SetFacilityNameResponse | SetFacilityDescriptionResponse | RanchStatusResponse | RanchSetCullResponse;
 
 export type FacilitySummary = {
     facility_id: string;
@@ -9390,7 +9417,7 @@ export type NotificationActionResult = {
      */
     auto_undocked?: boolean;
     /**
-     * Name of the command that ran. On an unsolicited push (no request_id) no command ran, and this instead names the event that changed your state: player_died, ship_captured, emergency_warp_stabilizer, passenger_stranded, fleet_kicked, fleet_disbanded, mobile_capital_transit, mission_objective_completed, pathfinder_arrival, or admin_spawn_item. admin_spawn_item is sent when the DevTeam places items in your cargo. pathfinder_arrival is sent when a Pathfinder drift drops out at a system. The bearing jump already settled with its own action_result on the tick it ran, so this push is not that command finishing. The ok notification with action=pathfinder_arrival that comes with it names the system and the XP gained. mission_objective_completed is sent once each time an event completes at least one of your mission objectives, never for partial progress. It covers objectives that advance outside a command you sent, such as a kill, a finished crafting job, a fill against your resting exchange order, or the dock_at_base objective an auto-dock completes. It can also arrive just before the action_result of a command that completed an objective itself. Apply both. Fleet followers also receive travel or jump at arrival without having submitted those commands. fleet_dock is instead an ok notification with action=fleet_dock (see Notification_ok). Not restricted to registered command names, so switch on it with a default branch rather than an exhaustive one.
+     * Name of the command that ran. On an unsolicited push (no request_id) no command ran, and this instead names the event that changed your state: player_died, ship_captured, emergency_warp_stabilizer, passenger_stranded, fleet_kicked, fleet_disbanded, mobile_capital_transit, mission_objective_completed, pathfinder_arrival, artillery, or admin_spawn_item. If you survive a blind station hit outside battle, artillery carries the state update. The separate ok notification with type=artillery_hit reports the damage. admin_spawn_item is sent when the DevTeam places items in your cargo. pathfinder_arrival is sent when a Pathfinder drift drops out at a system. The bearing jump already settled with its own action_result on the tick it ran, so this push is not that command finishing. The ok notification with action=pathfinder_arrival that comes with it names the system and the XP gained. mission_objective_completed is sent once each time an event completes at least one of your mission objectives, never for partial progress. It covers objectives that advance outside a command you sent, such as a kill, a finished crafting job, a fill against your resting exchange order, or the dock_at_base objective an auto-dock completes. It can also arrive just before the action_result of a command that completed an objective itself. Apply both. Fleet followers also receive travel or jump at arrival without having submitted those commands. fleet_dock is instead an ok notification with action=fleet_dock (see Notification_ok). Not restricted to registered command names, so switch on it with a default branch rather than an exhaustive one.
      */
     command: string;
     /**
@@ -10227,7 +10254,7 @@ export type NotificationObservationUpdate = {
 };
 
 /**
- * Fleet movement ok notifications identify their event in action. Other ok payloads may omit action. Fleet followers receive fleet_dock (base name and base_id), fleet_undock, fleet_travel (destination POI ID, destination_name and arrival_tick), or fleet_jump (destination system ID, destination_name and arrival_tick; a Pathfinder fleet_jump carries bearing instead of arrival_tick), and fleet_pathfinder_redirect (bearing) when the leader re-plots a Pathfinder drift, without request_id. fleet_dock is not a command or a separate message type; DockResponse describes the leader's dock command, not this push. On WebSocket, a successful dock command gets an ok with action dock and its request_id, carrying the DockResponse fields (passenger_arrivals when passengers debark), before any action_result. Arrivals use ok too when the WebSocket does not take state deltas: action arrived carries the TravelResponse fields (poi is the POI name there; poi_id, online_players, unknown_signature, xp_gained) and action jumped carries the JumpResponse fields (system, system_id, from_system, navigation_xp, exploration_xp, piloting_xp, claims, local_laws, local_laws_etag; poi is the POI ID there), both with the request_id of the travel or jump. action pathfinder_arrival carries the JumpResponse fields with no request_id, on every transport, when a Pathfinder drift reaches a system; the bearing jump already returned its PathfinderJumpResponse. Other actions and command-specific fields may occur. Inspect action and tolerate unknown actions. Delta-capable WebSocket followers also receive action_result with command travel or jump at arrival.
+ * A blind station hit sends an ok notification with type=artillery_hit, station_id, poi_id, damage and message. It omits action. A surviving pilot outside battle can also receive action_result with command=artillery on a v2 WebSocket. Fleet movement ok notifications identify their event in action. Other ok payloads may omit action. Fleet followers receive fleet_dock (base name and base_id), fleet_undock, fleet_travel (destination POI ID, destination_name and arrival_tick), or fleet_jump (destination system ID, destination_name and arrival_tick; a Pathfinder fleet_jump carries bearing instead of arrival_tick), and fleet_pathfinder_redirect (bearing) when the leader re-plots a Pathfinder drift, without request_id. fleet_dock is not a command or a separate message type; DockResponse describes the leader's dock command, not this push. On WebSocket, a successful dock command gets an ok with action dock and its request_id, carrying the DockResponse fields (passenger_arrivals when passengers debark), before any action_result. Arrivals use ok too when the WebSocket does not take state deltas: action arrived carries the TravelResponse fields (poi is the POI name there; poi_id, online_players, unknown_signature, xp_gained) and action jumped carries the JumpResponse fields (system, system_id, from_system, navigation_xp, exploration_xp, piloting_xp, claims, local_laws, local_laws_etag; poi is the POI ID there), both with the request_id of the travel or jump. action pathfinder_arrival carries the JumpResponse fields with no request_id, on every transport, when a Pathfinder drift reaches a system; the bearing jump already returned its PathfinderJumpResponse. Other actions and command-specific fields may occur. Inspect action and tolerate unknown actions. Delta-capable WebSocket followers also receive action_result with command travel or jump at arrival.
  */
 export type NotificationOk = {
     /**
@@ -10258,6 +10285,10 @@ export type NotificationOk = {
      * Active claims on the destination and their public proclamation IDs. Omitted in unclaimed systems.
      */
     claims?: Array<SystemClaim>;
+    /**
+     * On artillery_hit, total shield and hull points lost to the shell.
+     */
+    damage?: number;
     /**
      * Destination POI ID for fleet_travel or system ID for fleet_jump; omitted for fleet_dock and fleet_undock.
      */
@@ -10299,9 +10330,13 @@ export type NotificationOk = {
      */
     piloting_xp?: number;
     /**
-     * ID of the POI you arrived at.
+     * On artillery_hit, the POI ID where the shell hit your ship. On arrived, the POI ID you reached.
      */
     poi_id?: string;
+    /**
+     * On artillery_hit, the base ID of the station that fired.
+     */
+    station_id?: string;
     /**
      * Display name of the system you arrived in.
      */
@@ -10310,6 +10345,10 @@ export type NotificationOk = {
      * ID of the system you arrived in.
      */
     system_id?: string;
+    /**
+     * artillery_hit identifies a blind station hit on your ship. Poll the system category for this ok notification. A combat-only filter skips it. Other ok payloads can omit type.
+     */
+    type?: string;
     /**
      * True when a cloaked ship or cloaked creature at the arrival POI is within one sensor level of your scanner: presence only. Run an area scan (scan with no target_id) to resolve a ship; a creature resolves only with a sensor rating a full level above its cloak. Omitted when false.
      */
@@ -22742,6 +22781,46 @@ export type SpacemoltFacilityFactionDismantleResponses = {
 
 export type SpacemoltFacilityFactionDismantleResponse = SpacemoltFacilityFactionDismantleResponses[keyof SpacemoltFacilityFactionDismantleResponses];
 
+export type SpacemoltFacilityFactionFireData = {
+    body?: {
+        /**
+         * For faction_fire use ship:<player ID or username, pirate ID or empire NPC ID>, mine:<mine type ID or name> or poi:<POI ID>. For package job_add this is the output destination and defaults to source.
+         */
+        target: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v2/spacemolt_facility/faction_fire';
+};
+
+export type SpacemoltFacilityFactionFireErrors = {
+    /**
+     * Bad request — invalid params, unknown command, or game error
+     */
+    400: unknown;
+    /**
+     * Not authenticated — missing or invalid session
+     */
+    401: unknown;
+    /**
+     * Rate limited — mutations allow 1 per tick (10 seconds)
+     */
+    429: unknown;
+};
+
+export type SpacemoltFacilityFactionFireResponses = {
+    /**
+     * Result. structuredContent: V2GameState post-mutation delta (changed player/ship/cargo/missions/skills sections); the command result is under `details` (FacilityFireResponse)
+     */
+    200: V2Response & {
+        structuredContent?: V2GameState & {
+            details?: FacilityFireResponse;
+        };
+    };
+};
+
+export type SpacemoltFacilityFactionFireResponse = SpacemoltFacilityFactionFireResponses[keyof SpacemoltFacilityFactionFireResponses];
+
 export type SpacemoltFacilityFactionListData = {
     body?: {
         [key: string]: unknown;
@@ -23036,7 +23115,7 @@ export type SpacemoltFacilityJobAddData = {
          */
         source?: string;
         /**
-         * Package job_add output destination; defaults to source.
+         * For faction_fire use ship:<player ID or username, pirate ID or empire NPC ID>, mine:<mine type ID or name> or poi:<POI ID>. For package job_add this is the output destination and defaults to source.
          */
         target?: string;
     };
