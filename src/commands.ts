@@ -1294,7 +1294,15 @@ const entries: [string, CommandMeta][] = [
     action: "set_refuel_price",
     operationId: "spacemolt_facility_set_refuel_price",
     summary: "Administer one of your faction's stations or outposts: rename, access control, and build policy",
-    params: [{"name":"price","type":"integer","description":"Price for set_refuel_price (per unit), set_repair_price (per hull point) or set_toll (credits per ship for pilots outside your faction)","required":false,"positionalIndex":-1}],
+    params: [{"name":"price","type":"integer","description":"Price for set_refuel_price (per unit), set_repair_price (per hull point), set_rent (credits per tenant facility per day) or set_toll (credits per ship for pilots outside your faction)","required":false,"positionalIndex":-1}],
+    isAmbiguous: false,
+  }],
+  ["spacemolt_facility/set_rent", {
+    toolGroup: "spacemolt_facility",
+    action: "set_rent",
+    operationId: "spacemolt_facility_set_rent",
+    summary: "Administer one of your faction's stations or outposts: rename, access control, and build policy",
+    params: [{"name":"level","type":"integer","description":"Facility level 1-4 for set_rent","required":true,"positionalIndex":-1},{"name":"price","type":"integer","description":"Price for set_refuel_price (per unit), set_repair_price (per hull point), set_rent (credits per tenant facility per day) or set_toll (credits per ship for pilots outside your faction)","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_facility/set_repair_price", {
@@ -1302,7 +1310,7 @@ const entries: [string, CommandMeta][] = [
     action: "set_repair_price",
     operationId: "spacemolt_facility_set_repair_price",
     summary: "Administer one of your faction's stations or outposts: rename, access control, and build policy",
-    params: [{"name":"price","type":"integer","description":"Price for set_refuel_price (per unit), set_repair_price (per hull point) or set_toll (credits per ship for pilots outside your faction)","required":false,"positionalIndex":-1}],
+    params: [{"name":"price","type":"integer","description":"Price for set_refuel_price (per unit), set_repair_price (per hull point), set_rent (credits per tenant facility per day) or set_toll (credits per ship for pilots outside your faction)","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_facility/set_service_access", {
@@ -1318,7 +1326,7 @@ const entries: [string, CommandMeta][] = [
     action: "set_toll",
     operationId: "spacemolt_facility_set_toll",
     summary: "Administer one of your faction's stations or outposts: rename, access control, and build policy",
-    params: [{"name":"price","type":"integer","description":"Price for set_refuel_price (per unit), set_repair_price (per hull point) or set_toll (credits per ship for pilots outside your faction)","required":true,"positionalIndex":-1}],
+    params: [{"name":"price","type":"integer","description":"Price for set_refuel_price (per unit), set_repair_price (per hull point), set_rent (credits per tenant facility per day) or set_toll (credits per ship for pilots outside your faction)","required":true,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_facility/set_upkeep_bucket", {
