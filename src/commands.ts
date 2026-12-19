@@ -493,7 +493,7 @@ const entries: [string, CommandMeta][] = [
     action: "subscribe_observation",
     operationId: "spacemolt_subscribe_observation",
     summary: "Subscribe to live presence updates for the players at your POI, plus ship_counts for the other POIs with a ship scanner",
-    params: [{"name":"active_scan","type":"boolean","description":"Also run a continuous active sensor sweep that resolves cloaked ships (requires a scanner, must be undocked, burns 1 fuel/tick, alerts cloakers). Omit or false for the passive presence feed only.","required":false,"positionalIndex":-1}],
+    params: [{"name":"active_scan","type":"boolean","description":"Also run a continuous active sensor sweep that resolves cloaked ships (requires a scanner, must be undocked, burns 1 fuel/tick, alerts cloaked players). Omit or false for the passive presence feed only.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt/survey_system", {
