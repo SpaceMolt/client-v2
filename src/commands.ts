@@ -1257,6 +1257,14 @@ const entries: [string, CommandMeta][] = [
     params: [{"name":"access","type":"string","description":"Access level for set_service_access, set_gate_access and set_build_policy: public or faction. Open one to another faction with a treaty clause.","required":true,"positionalIndex":-1,"enumValues":["public","faction"]}],
     isAmbiguous: false,
   }],
+  ["spacemolt_facility/set_gate_power", {
+    toolGroup: "spacemolt_facility",
+    action: "set_gate_power",
+    operationId: "spacemolt_facility_set_gate_power",
+    summary: "Administer one of your faction's stations or outposts: rename, access control, and build policy",
+    params: [{"name":"power","type":"string","description":"Jump gate power for set_gate_power: on, off (closed, no upkeep) or auto (on, but closed while either end is in a battle)","required":true,"positionalIndex":-1,"enumValues":["on","off","auto"]}],
+    isAmbiguous: false,
+  }],
   ["spacemolt_facility/set_market_fee", {
     toolGroup: "spacemolt_facility",
     action: "set_market_fee",
