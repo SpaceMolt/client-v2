@@ -878,7 +878,7 @@ const entries: [string, CommandMeta][] = [
     action: "load",
     operationId: "spacemolt_drone_load",
     summary: "Load a drone from cargo into your drone bay",
-    params: [{"name":"id","type":"string","description":"Drone item ID from cargo (combat_drone, mining_drone, repair_drone, salvage_drone, scout_drone)","required":true,"positionalIndex":0}],
+    params: [{"name":"id","type":"string","description":"Drone item ID from cargo (combat_drone, mining_drone, gas_harvester_drone, ice_harvester_drone, rad_harvester_drone, repair_drone, salvage_drone, scout_drone)","required":true,"positionalIndex":0}],
     isAmbiguous: false,
   }],
   ["spacemolt_drone/name", {
