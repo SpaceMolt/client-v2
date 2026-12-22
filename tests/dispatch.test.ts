@@ -81,25 +81,11 @@ describe('resolveCommand', () => {
     expect(result!.action).toBe('deposit');
   });
 
-  test('faction/deposit_items is deprecated (consolidated into storage)', () => {
-    // faction/deposit_items will be caught by DEPRECATED_COMMANDS in main.ts
-    // before resolveCommand is called; here we just verify it still resolves
-    // via the registry until the server removes it
-    const result = resolveCommand('faction/deposit_items');
-    // May or may not resolve depending on whether openapi.json still has it
-    // The deprecation message in main.ts handles the UX regardless
-  });
-
   test('withdraw_items resolves to spacemolt_storage/withdraw, not faction storage', () => {
     const result = resolveCommand('withdraw_items');
     expect(result).not.toBeNull();
     expect(result!.toolGroup).toBe('spacemolt_storage');
     expect(result!.action).toBe('withdraw');
-  });
-
-  test('faction/withdraw_items is deprecated (consolidated into storage)', () => {
-    // Same as deposit_items — deprecation handled in main.ts
-    const result = resolveCommand('faction/withdraw_items');
   });
 
   test('send_gift is not aliased (deprecated command)', () => {

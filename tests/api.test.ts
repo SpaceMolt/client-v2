@@ -233,6 +233,7 @@ describe('ApiClient.call', () => {
       password: 'P',
     });
 
+    let apiCallCount = 0;
     globalThis.fetch = mock(async (input: string | Request, init?: RequestInit) => {
       const url = typeof input === 'string' ? input : input.url;
 
@@ -250,6 +251,7 @@ describe('ApiClient.call', () => {
         );
       }
 
+      apiCallCount++;
       return new Response(
         JSON.stringify({ error: { code: 'session_invalid', message: 'Bad' } }),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
@@ -258,6 +260,7 @@ describe('ApiClient.call', () => {
 
     const result = await client.call('/spacemolt/mine');
     expect(result.error).toBeDefined();
+    expect(apiCallCount).toBe(4); // the first call and 3 retries
   });
 
   test('stores credentials on successful login', async () => {

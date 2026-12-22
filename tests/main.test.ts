@@ -210,21 +210,32 @@ describe('CLI entry points via subprocess', () => {
     expect(stdout).toContain('Switched to User1');
   });
 
-  test('ambiguous command suggests qualified names', async () => {
+  test('ambiguous command resolves to its default and reaches the network', async () => {
     const proc = Bun.spawn(['bun', 'run', CLI, 'create_buy_order'], {
       stdout: 'pipe',
       stderr: 'pipe',
       env: {
         ...process.env,
         SPACEMOLT_NO_UPDATE_CHECK: 'true',
-        SPACEMOLT_URL: 'http://localhost:1',  // unreachable — will fail at fetch, not at resolution
+        SPACEMOLT_URL: 'http://localhost:1',  // unreachable — fails at fetch, not at resolution
       },
     });
-    // This command resolves via AMBIGUOUS_DEFAULTS so it will try to execute
-    // We just need it not to crash
+    const stderr = await new Response(proc.stderr).text();
     await proc.exited;
-    // It might succeed at resolution but fail at connection, either way exit code is 1
-    // The point is it doesn't crash
+    expect(proc.exitCode).toBe(1);
+    expect(stderr).toContain('ECONNREFUSED');
+  });
+
+  test.each(['faction/deposit_items', 'faction/withdraw_items'])('%s prints its deprecation message', async (command) => {
+    const proc = Bun.spawn(['bun', 'run', CLI, command], {
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: { ...process.env, SPACEMOLT_NO_UPDATE_CHECK: 'true' },
+    });
+    const stderr = await new Response(proc.stderr).text();
+    await proc.exited;
+    expect(proc.exitCode).toBe(1);
+    expect(stderr).toContain(`"${command}" is deprecated`);
   });
 });
 
