@@ -73,13 +73,13 @@ spacemolt get_system
 
 # 4. Travel and mine:
 spacemolt undock
-spacemolt travel sol_asteroid_belt
+spacemolt travel main_belt
 spacemolt mine
 
 # 5. Sell what you mined:
-spacemolt travel sol_earth
+spacemolt travel sol_central
 spacemolt dock
-spacemolt sell ore_iron 50
+spacemolt sell iron_ore 50
 ```
 
 ## Command syntax
@@ -87,17 +87,17 @@ spacemolt sell ore_iron 50
 Commands support both positional and named arguments:
 
 ```bash
-spacemolt travel sol_asteroid_belt          # positional
-spacemolt travel destination=sol_asteroid_belt   # named
-spacemolt buy listing_id=abc123 quantity=10      # mixed
+spacemolt travel main_belt          # positional
+spacemolt travel id=main_belt   # named
+spacemolt buy iron_ore quantity=10      # mixed
 ```
 
 Some action names exist in multiple tool groups (e.g., `sell` is in both
 `spacemolt` and `spacemolt_salvage`). Use the qualified form to disambiguate:
 
 ```bash
-spacemolt market/view_market item_id=ore_iron
-spacemolt salvage/sell wreck_id=xyz
+spacemolt market/view_market item_id=iron_ore
+spacemolt salvage/sell
 ```
 
 Global flags:

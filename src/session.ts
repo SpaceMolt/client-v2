@@ -12,7 +12,8 @@ export interface SessionAdapter {
   createSession(): Promise<SessionData>;
   getValidSession(): Promise<SessionData>;
   reAuthenticate(session: SessionData): Promise<SessionData | null>;
-  storeCredentials(username: string, password: string): void;
+  /** `session` is the session that just logged in as `username`. */
+  storeCredentials(username: string, password: string, session?: SessionData): void;
   clearSession(): void;
 }
 
@@ -89,9 +90,12 @@ export class SessionManager {
   }
 
   saveSession(session: SessionData): void {
+    // Another process can log in or switch accounts while this one waits on a
+    // long travel, so start from the file and match the account by name.
+    this.store.invalidate();
     const data = this.store.load();
 
-    const account = this.getActiveAccount();
+    const account = (session.username && data.accounts[session.username.toLowerCase()]) || this.getActiveAccount();
     if (account) {
       // Update active account's session
       account.session = {
@@ -201,7 +205,7 @@ export class SessionManager {
 
   // --- Account management ---
 
-  storeCredentials(username: string, password: string): void {
+  storeCredentials(username: string, password: string, session?: SessionData): void {
     const data = this.store.load();
     const key = username.toLowerCase();
 
@@ -214,6 +218,21 @@ export class SessionManager {
     } else {
       account.username = username;
       account.password = password;
+    }
+
+    if (session) {
+      // The server moved this session to the new player. The account that used
+      // it before must not keep it, or its commands run as the new player.
+      for (const other of Object.values(data.accounts)) {
+        if (other.session?.id === session.id) other.session = null;
+      }
+      account.session = {
+        id: session.id,
+        created_at: session.created_at,
+        expires_at: session.expires_at,
+        player_id: session.player_id,
+      };
+      delete data.pendingSession;
     }
 
     // Move pending session to this account if present
@@ -313,7 +332,7 @@ export const saveSession = (s: SessionData) => defaultManager.saveSession(s);
 export const createSession = () => defaultManager.createSession();
 export const getValidSession = () => defaultManager.getValidSession();
 export const reAuthenticate = (s: SessionData) => defaultManager.reAuthenticate(s);
-export const storeCredentials = (u: string, p: string) => defaultManager.storeCredentials(u, p);
+export const storeCredentials = (u: string, p: string, s?: SessionData) => defaultManager.storeCredentials(u, p, s);
 export const clearSession = () => defaultManager.clearSession();
 export const switchAccount = (u: string) => defaultManager.switchAccount(u);
 export const getAccounts = () => defaultManager.getAccounts();

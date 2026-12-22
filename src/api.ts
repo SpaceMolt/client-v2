@@ -127,7 +127,7 @@ export class ApiClient {
         const username = body?.username as string | undefined;
         const password = (data.structuredContent?.password as string) || (body?.password as string);
         if (username && password) {
-          this.session.storeCredentials(username, password);
+          this.session.storeCredentials(username, password, session);
         }
       }
     }

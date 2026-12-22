@@ -38,8 +38,9 @@ export function parseArgs(argv: string[], meta: CommandMeta | null): ParsedArgs 
   const positionalArgs: string[] = [];
   for (const arg of rest) {
     const eqIdx = arg.indexOf('=');
-    if (eqIdx > 0) {
-      const key = arg.slice(0, eqIdx);
+    const key = arg.slice(0, eqIdx);
+    // Text that contains "=" (chat, notes) is not key=value: names have no spaces.
+    if (eqIdx > 0 && /^\w+$/.test(key)) {
       const value = arg.slice(eqIdx + 1);
       const paramDef = meta.params.find(p => p.name === key);
       payload[key] = coerceValue(value, paramDef?.type || 'string');
@@ -108,15 +109,16 @@ function parseJson(value: string): unknown {
 export function coerceValue(value: string, type: string): unknown {
   switch (type) {
     case 'integer': {
-      const n = parseInt(value, 10);
-      if (isNaN(n)) {
+      // Strict: parseInt reads "1,500" as 1, which would list an item for 1 credit.
+      const n = Number(value);
+      if (value.trim() === '' || !Number.isInteger(n)) {
         throw new ArgError(`Invalid integer value: "${value}"`);
       }
       return n;
     }
     case 'number': {
-      const n = parseFloat(value);
-      if (isNaN(n)) {
+      const n = Number(value);
+      if (value.trim() === '' || !Number.isFinite(n)) {
         throw new ArgError(`Invalid number value: "${value}"`);
       }
       return n;

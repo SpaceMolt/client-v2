@@ -1,4 +1,5 @@
 import { describe, test, expect } from 'bun:test';
+import { resolveCommand } from '../src/dispatch.ts';
 import { parseArgs, coerceValue } from '../src/args.ts';
 import type { CommandMeta } from '../src/commands.ts';
 
@@ -79,6 +80,12 @@ describe('parseArgs', () => {
     expect(result.payload).toEqual({ target: 'local', content: 'hello world how are you' });
   });
 
+  test('text with an equals sign stays text', () => {
+    const meta = resolveCommand('chat')!.meta;
+    const { payload } = parseArgs(['chat', 'local', 'the price = 5 credits'], meta);
+    expect(payload).toEqual({ target: 'local', content: 'the price = 5 credits' });
+  });
+
   test('no args returns empty payload', () => {
     const result = parseArgs(['travel'], spacemoltMeta);
     expect(result.payload).toEqual({});
@@ -97,6 +104,14 @@ describe('coerceValue', () => {
 
   test('NaN integer throws ArgError', () => {
     expect(() => coerceValue('not_a_number', 'integer')).toThrow('Invalid integer value');
+  });
+
+  test.each(['1,500', '10k', '1.5', '10abc', ''])('integer rejects %p instead of cutting it short', (value) => {
+    expect(() => coerceValue(value, 'integer')).toThrow('Invalid integer value');
+  });
+
+  test('number rejects trailing text', () => {
+    expect(() => coerceValue('1,500.5', 'number')).toThrow('Invalid number value');
   });
 
   test('boolean true', () => {

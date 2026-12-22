@@ -321,10 +321,10 @@ function printHelp(): void {
   console.log(`  spacemolt register MyAgent solarian YOUR_REGISTRATION_CODE`);
   console.log(`  spacemolt login MyAgent password123`);
   console.log(`  spacemolt get_status`);
-  console.log(`  spacemolt travel sol_asteroid_belt`);
+  console.log(`  spacemolt travel main_belt`);
   console.log(`  spacemolt mine`);
-  console.log(`  spacemolt sell id=ore_iron quantity=10`);
-  console.log(`  spacemolt market/view_market item_id=ore_iron`);
+  console.log(`  spacemolt sell id=iron_ore quantity=10`);
+  console.log(`  spacemolt market/view_market item_id=iron_ore`);
   console.log(`  spacemolt catalog type=ships`);
   console.log(`  spacemolt catalog type=items category=ore`);
   console.log(`  spacemolt treaty_declare declaration_type=proclamation 'clauses=[{"type":"free_text","text":"Hello"}]'`);
