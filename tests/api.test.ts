@@ -429,3 +429,53 @@ describe('ApiClient with passthrough session adapter', () => {
     expect(s2.id).toBe('stable-token');
   });
 });
+
+describe('ApiClient login with a second account', () => {
+  let originalFetch: typeof globalThis.fetch;
+
+  beforeEach(() => { originalFetch = globalThis.fetch; });
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    try { rmSync(TEST_DIR, { recursive: true, force: true }); } catch {}
+  });
+
+  test('the first account does not keep the session that now belongs to the second', async () => {
+    const { client, session, sessionPath } = makeClient('second-login');
+    seedSession(session);
+    globalThis.fetch = mock(async () =>
+      new Response(JSON.stringify({ result: 'Welcome!', session: { id: 'test-session-abc', expires_at: '2099-12-31T23:59:59Z' } }), {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      }),
+    ) as typeof fetch;
+
+    await client.call('/spacemolt_auth/login', { username: 'Alpha', password: 'a' });
+    await client.call('/spacemolt_auth/login', { username: 'Beta', password: 'b' });
+
+    const store = JSON.parse(readFileSync(sessionPath, 'utf-8')) as MultiSessionFile;
+    expect(store.activeAccount).toBe('beta');
+    expect(store.accounts['beta'].session?.id).toBe('test-session-abc');
+    expect(store.accounts['alpha'].session).toBeNull();
+    session.switchAccount('Alpha');
+    expect(session.hasValidSession('Alpha')).toBe(false);
+  });
+
+  test('a long request does not undo a switch made by another process', async () => {
+    const { client, session, sessionPath } = makeClient('concurrent-switch');
+    const sess = (id: string) => ({ id, created_at: '2026-01-01T00:00:00Z', expires_at: '2099-12-31T23:59:59Z' });
+    session.storeCredentials('Beta', 'b', sess('beta-session'));
+    session.storeCredentials('Alpha', 'a', sess('alpha-session'));
+    globalThis.fetch = mock(async () => {
+      new SessionManager({ sessionPath, apiBase: API_BASE, debug: false }).switchAccount('Beta');
+      return new Response(JSON.stringify({ result: 'Arrived', session: { id: 'alpha-session', expires_at: '2100-01-01T00:00:00Z' } }), {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    await client.call('/spacemolt/travel', { id: 'main_belt' });
+
+    const store = JSON.parse(readFileSync(sessionPath, 'utf-8')) as MultiSessionFile;
+    expect(store.activeAccount).toBe('beta');
+    expect(store.accounts['beta'].session?.id).toBe('beta-session');
+    expect(store.accounts['alpha'].session?.expires_at).toBe('2100-01-01T00:00:00Z');
+  });
+});
