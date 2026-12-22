@@ -316,7 +316,7 @@ describe('UpdateChecker.check', () => {
   });
 
   test('fireAndForget runs check without blocking', async () => {
-    const { checker } = makeChecker('fire-forget', { currentVersion: '1.0.0' });
+    const { checker, cachePath } = makeChecker('fire-forget', { currentVersion: '1.0.0' });
 
     globalThis.fetch = mock(async () =>
       new Response(
@@ -328,10 +328,13 @@ describe('UpdateChecker.check', () => {
     const origError = console.error;
     console.error = mock(() => {}) as typeof console.error;
 
-    checker.fireAndForget(); // returns void immediately
-    await Bun.sleep(50);     // let the async check complete
+    checker.fireAndForget();
+    const finishedBeforeReturn = existsSync(cachePath);
+    await Bun.sleep(50); // let the async check complete
 
     console.error = origError;
+    expect(finishedBeforeReturn).toBe(false);
+    expect(existsSync(cachePath)).toBe(true);
   });
 
   test('fireAndForget swallows errors from check', async () => {
