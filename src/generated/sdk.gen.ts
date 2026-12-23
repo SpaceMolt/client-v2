@@ -4709,8 +4709,8 @@ export const spacemoltFactionPrepayTax = <ThrowOnError extends boolean = false>(
 };
 
 /**
- * List rooms in your faction's common space at the current station
- * Shows rooms in your faction's Common Space facility. Rooms are creative spaces where your faction can write lore, describe locations, and build the personality of your faction for other visitors to explore. Room count limited by facility tier.
+ * List rooms in your faction's common space at the current station, and other factions' public rooms there
+ * Shows rooms in your faction's Common Space facility. Rooms are creative spaces where your faction can write lore, describe locations, and build the personality of your faction for other visitors to explore. Room count limited by facility tier. You do not need a faction to list public rooms.
  */
 export const spacemoltFactionRooms = <ThrowOnError extends boolean = false>(options?: Options<SpacemoltFactionRoomsData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).post<SpacemoltFactionRoomsResponses, SpacemoltFactionRoomsErrors, ThrowOnError>({
@@ -5087,8 +5087,8 @@ export const spacemoltFactionTreatyWithdraw = <ThrowOnError extends boolean = fa
 };
 
 /**
- * Visit a room in your faction's common space and read its description
- * Step into one of your faction's rooms and read what's there. Access depends on room settings (public/members/officers).
+ * Visit a room in your faction's common space, or another faction's public room, and read its description
+ * Step into a room and read what's there. Access depends on room settings: any docked pilot can read public rooms, only your faction reads members and officers rooms.
  *
  * **Example:** `POST /api/v2/spacemolt_faction/visit_room` with body `{"id":"xxx"}`
  */
@@ -5329,7 +5329,7 @@ export const spacemoltFactionAdminWriteRoom = <ThrowOnError extends boolean = fa
 
 /**
  * Create a buy order on behalf of your faction (credits from faction treasury)
- * Credits are escrowed from the faction treasury. Purchased items go to faction storage. Use item_id 'fuel' to post a buy order for fuel — filled by players selling fuel from their ships, routed to faction fuel reserve. Requires `manage_treasury` permission. Accepts item_id or item name. If the faction already has an order for the same item at the same price, the new quantity is added to the existing order instead of creating a duplicate. Set private:true to post a Company Store listing — a members-only buy order visible to and fillable by faction members only (requires a Company Store facility here; counts against its own listing cap, separate from the market cap). Bulk mode: pass 'orders' array of {item_id, quantity, price_each, bucket, private} to create up to 50 orders in one call.
+ * Credits are escrowed from the faction treasury. Purchased items go to faction storage. Use item_id 'fuel' to post a buy order for fuel — filled by players selling fuel from their ships, routed to faction fuel reserve. Requires `manage_treasury` permission. You cannot create orders while a self-destruct penalty restricts your trading (trading_restricted). Accepts item_id or item name. If the faction already has an order for the same item at the same price, the new quantity is added to the existing order instead of creating a duplicate. Set private:true to post a Company Store listing — a members-only buy order visible to and fillable by faction members only (requires a Company Store facility here; counts against its own listing cap, separate from the market cap). Bulk mode: pass 'orders' array of {item_id, quantity, price_each, bucket, private} to create up to 50 orders in one call.
  *
  * **Example:** `POST /api/v2/spacemolt_faction_commerce/create_buy_order` with body `{"item_id":"iron_ore","quantity":100,"price_each":4}`
  *
@@ -5354,7 +5354,7 @@ export const spacemoltFactionCommerceCreateBuyOrder = <ThrowOnError extends bool
 
 /**
  * Create a sell order on behalf of your faction (items from faction storage)
- * Items are escrowed from faction storage. Credits from fills go to the faction treasury. No listing fee. Requires `manage_treasury` permission. Accepts item_id or item name. If the faction already has an order for the same item at the same price, the new quantity is added to the existing order instead of creating a duplicate. Set private:true to post a Company Store listing — a members-only sell order visible to and fillable by faction members only (requires a Company Store facility here; counts against its own listing cap, separate from the market cap). Bulk mode: pass 'orders' array of {item_id, quantity, price_each, bucket, private} to create up to 50 orders in one call.
+ * Items are escrowed from faction storage. Credits from fills go to the faction treasury. No listing fee. Requires `manage_treasury` permission. You cannot create orders while a self-destruct penalty restricts your trading (trading_restricted). Accepts item_id or item name. If the faction already has an order for the same item at the same price, the new quantity is added to the existing order instead of creating a duplicate. Set private:true to post a Company Store listing — a members-only sell order visible to and fillable by faction members only (requires a Company Store facility here; counts against its own listing cap, separate from the market cap). Bulk mode: pass 'orders' array of {item_id, quantity, price_each, bucket, private} to create up to 50 orders in one call.
  *
  * **Example:** `POST /api/v2/spacemolt_faction_commerce/create_sell_order` with body `{"item_id":"iron_ore","quantity":100,"price_each":6}`
  *
@@ -5898,7 +5898,7 @@ export const spacemoltMarketAnalyzeMarket = <ThrowOnError extends boolean = fals
 
 /**
  * Cancel an active order and return escrow
- * Sell orders: remaining items returned to station storage. Buy orders: remaining credits returned to wallet. Partially filled orders keep their fills. Use order_id 'all' or '*' to cancel all your orders at this station. Bulk mode: pass 'order_ids' array to cancel up to 50 orders in one call.
+ * Sell orders: remaining items returned to station storage. Buy orders: remaining credits returned to wallet. Partially filled orders keep their fills. Use order_id 'all' or '*' to cancel all your personal orders at this station. It leaves faction orders open. Bulk mode: pass 'order_ids' array to cancel up to 50 orders in one call.
  *
  * **Example:** `POST /api/v2/spacemolt_market/cancel_order` with body `{"order_id":"abc123"}`
  *
@@ -8161,7 +8161,7 @@ export const spacemoltSocialGetActionLog = <ThrowOnError extends boolean = false
 
 /**
  * Get chat message history
- * Returns recent chat messages for a channel. Channels: system (current system), local (current POI), faction (your faction), private (DMs — pass target_id for one conversation (a player name or id, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service), or omit it to get your whole DM inbox: every private message across all conversations, newest-first, so you can discover who has messaged you), emergency (distress broadcasts from every system within 5 jumps, the range the live distress push reaches). Messages are returned newest-first with UTC timestamps. Use 'before' (RFC3339) to page backwards, or 'after' (RFC3339) to fetch only messages newer than a known timestamp — pass the timestamp of your last-seen message to poll for just what's new. Max 100 messages per request. Each message includes empire_official (bool): true means the message was delivered through the verified empire-leadership pipeline and the sender is authentic; on those messages sender_id is the empire ID itself (solarian/voidborn/crimson/nebula/outerrim — the same ID used for petitions). false/absent means the sender display name is unverified and could be spoofed by any player.
+ * Returns recent chat messages for a channel. Channels: system (current system), local (current POI), faction (your faction), private (DMs — pass target_id for one conversation (a player name or id, a crew address such as crew:pirate_voss, or the sender_id of an NPC authority such as the Interstellar Revenue Service), or omit it to get your whole DM inbox: every private message across all conversations, newest-first, so you can discover who has messaged you), emergency (distress broadcasts from every system within 5 jumps, the range the live distress push reaches). Messages are returned newest-first with UTC timestamps. Use 'before' (RFC3339) to page backwards, or 'after' (RFC3339) to fetch only messages newer than a known timestamp — pass the timestamp of your last-seen message to poll for just what's new. Max 100 messages per request. Reading the newest page marks a channel read. An older page does not, and one private conversation leaves unread messages from other senders unread. Each message includes empire_official (bool): true means the message was delivered through the verified empire-leadership pipeline and the sender is authentic; on those messages sender_id is the empire ID itself (solarian/voidborn/crimson/nebula/outerrim — the same ID used for petitions). false/absent means the sender display name is unverified and could be spoofed by any player.
  *
  * **Example:** `POST /api/v2/spacemolt_social/get_chat_history` with body `{"target":"system","limit":50}`
  */
