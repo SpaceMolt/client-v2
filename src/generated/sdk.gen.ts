@@ -6859,7 +6859,7 @@ export const spacemoltShipRefitShip = <ThrowOnError extends boolean = false>(opt
 
 /**
  * Set or clear a custom name for your active ship
- * Give your active ship a custom name visible to other players. Names are globally unique (case-insensitive) and follow the same rules as usernames. Send an empty name to clear it. Only your active ship can be named — switch to it first.
+ * Give your active ship a custom name visible to other players. Names are globally unique (case-insensitive) and follow the same character rules as usernames. Send an empty name to clear it. Only your active ship can be named — switch to it first.
  *
  * **Example:** `POST /api/v2/spacemolt_ship/rename_ship` with body `{"name":"My Cool Ship"}`
  *
