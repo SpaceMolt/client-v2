@@ -1086,7 +1086,7 @@ const entries: [string, CommandMeta][] = [
     action: "found_station",
     operationId: "spacemolt_facility_found_station",
     summary: "Found a faction-owned station at your current point of interest outside empire space",
-    params: [{"name":"name","type":"string","description":"Name for the new faction station","required":true,"positionalIndex":-1},{"name":"public_access","type":"boolean","description":"Enable public docking. Bans, embargoes and the faction's fine policy still apply. Defaults to false.","required":false,"positionalIndex":-1}],
+    params: [{"name":"name","type":"string","description":"Name for the new faction station","required":true,"positionalIndex":-1},{"name":"public_access","type":"boolean","description":"Enable public docking. Bans, embargoes and the faction's fine policy still apply. Citizens take no new passenger trips to or from a private station. Defaults to false.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_facility/help", {
@@ -1302,7 +1302,7 @@ const entries: [string, CommandMeta][] = [
     action: "set_public",
     operationId: "spacemolt_facility_set_public",
     summary: "Administer one of your faction's stations or outposts: rename, access control, and build policy",
-    params: [{"name":"public","type":"boolean","description":"For set_public. Enable public docking. Bans, embargoes and the faction's fine policy still apply.","required":false,"positionalIndex":-1}],
+    params: [{"name":"public","type":"boolean","description":"For set_public. Enable public docking. Bans, embargoes and the faction's fine policy still apply. Citizens take no new passenger trips to or from a private station.","required":false,"positionalIndex":-1}],
     isAmbiguous: false,
   }],
   ["spacemolt_facility/set_refuel_price", {
