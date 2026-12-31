@@ -720,6 +720,14 @@ const entries: [string, CommandMeta][] = [
     params: [{"name":"topic","type":"string","description":"Optional: focus help on an action name, category, or search keyword. Searches across all tools.","required":false,"positionalIndex":-1}],
     isAmbiguous: true,
   }],
+  ["spacemolt_battle/list", {
+    toolGroup: "spacemolt_battle",
+    action: "list",
+    operationId: "spacemolt_battle_list",
+    summary: "List battles across the galaxy, active and completed, with filters",
+    params: [{"name":"captured","type":"boolean","description":"True: only battles in which a ship was captured","required":false,"positionalIndex":-1},{"name":"category","type":"string","description":"Only this battle category. Without it, arena matches and wildlife hunts are left out","required":false,"positionalIndex":-1,"enumValues":["pvp","pirate","police","wildlife","pve","npc","arena"]},{"name":"limit","type":"integer","description":"Battles per page (default 20, max 200)","required":false,"positionalIndex":-1},{"name":"offset","type":"integer","description":"Battles to skip (default 0)","required":false,"positionalIndex":-1},{"name":"search","type":"string","description":"Only battles with a participant whose name contains this text","required":false,"positionalIndex":-1},{"name":"station","type":"boolean","description":"True: only battles a station fought in","required":false,"positionalIndex":-1},{"name":"status","type":"string","description":"Which battles to list (default all)","required":false,"positionalIndex":-1,"enumValues":["all","active","completed"]},{"name":"system","type":"string","description":"Only battles in this system (ID or name)","required":false,"positionalIndex":-1}],
+    isAmbiguous: true,
+  }],
   ["spacemolt_battle/log", {
     toolGroup: "spacemolt_battle",
     action: "log",
@@ -768,6 +776,14 @@ const entries: [string, CommandMeta][] = [
     params: [],
     isAmbiguous: true,
   }],
+  ["spacemolt_battle/subscribe", {
+    toolGroup: "spacemolt_battle",
+    action: "subscribe",
+    operationId: "spacemolt_battle_subscribe",
+    summary: "Subscribe to live updates on the battles of your pilots and factions",
+    params: [{"name":"categories","type":"array","description":"Battle categories to receive. Omit for all","required":false,"positionalIndex":-1}],
+    isAmbiguous: false,
+  }],
   ["spacemolt_battle/summary", {
     toolGroup: "spacemolt_battle",
     action: "summary",
@@ -782,6 +798,14 @@ const entries: [string, CommandMeta][] = [
     operationId: "spacemolt_battle_target",
     summary: "Manage your battle — maneuver, target enemies, adopt combat stances, or self-destruct",
     params: [{"name":"id","type":"string","description":"ID or name of the enemy — required when focusing a target and when entering the board stance. Board attempts against creatures, drones, and stations are rejected immediately because they are not capturable.","required":true,"positionalIndex":0}],
+    isAmbiguous: false,
+  }],
+  ["spacemolt_battle/unsubscribe", {
+    toolGroup: "spacemolt_battle",
+    action: "unsubscribe",
+    operationId: "spacemolt_battle_unsubscribe",
+    summary: "Cancel your live battle feed",
+    params: [],
     isAmbiguous: false,
   }],
   ["spacemolt_catalog/catalog", {
